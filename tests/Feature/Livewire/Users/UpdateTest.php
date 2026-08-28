@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\User;
+use Livewire\Volt\Volt;
+
+beforeEach(function () {
+    $this->original = User::factory()->create([
+        'name'  => 'Original Name',
+        'email' => 'original@example.com',
+    ]);
+});
+
+it('renders the update user component', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->assertOk();
+});
+
+it('initializes with existing user data', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->assertSet('user.name', 'Original Name')
+        ->assertSet('user.email', 'original@example.com')
+        ->assertSet('password', null)
+        ->assertSet('password_confirmation', null);
+});
+
+it('load the correct use', function () {
+    Volt::test('users.update')
+        ->call('load', $this->original)
+        ->assertSet('user.name', 'Original Name')
+        ->assertSet('user.email', 'original@example.com')
+        ->assertSet('password', null)
+        ->assertSet('password_confirmation', null);
+});
+
+it('updates user name and email', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.name', 'Updated Name')
+        ->set('user.email', 'updated@example.com')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $updated = User::find($this->original->id);
+
+    expect($updated->name)
+        ->toBe('Updated Name')
+        ->and($updated->email)
+        ->toBe('updated@example.com');
+});
+
+it('requires name', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.name', '')
+        ->set('user.email', 'updated@example.com')
+        ->call('save')
+        ->assertHasErrors(['user.name' => 'required']);
+});
+
+it('validates unique email with ignore', function () {
+    User::factory()->create([
+        'email' => 'existing@example.com',
+    ]);
+
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.email', 'existing@example.com')
+        ->call('save')
+        ->assertHasErrors(['user.email' => 'unique']);
+});
+
+it('updates password when provided', function () {
+    $old = $this->original->password;
+
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('password', 'new-password-123')
+        ->set('password_confirmation', 'new-password-123')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $updated = User::find($this->original->id);
+
+    expect($updated->password)->not()->toBe($old);
+});
+
+it('does not update password when not provided', function () {
+    $old = $this->original->password;
+
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.name', 'Updated Name')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $updated = User::find($this->original->id);
+
+    expect($updated->password)->toBe($old);
+});
+
+it('requires password confirmation', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('password', 'new-password-123')
+        ->set('password_confirmation', 'different-password')
+        ->call('save')
+        ->assertHasErrors(['password' => 'confirmed']);
+});
+
+it('requires minimum password length', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('password', 'short')
+        ->set('password_confirmation', 'short')
+        ->call('save')
+        ->assertHasErrors(['password' => 'min']);
+});
+
+it('dispatches updated event', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.name', 'Updated Name')
+        ->call('save')
+        ->assertDispatched('updated');
+});
+
+it('resets form after successful update', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.name', 'Updated Name')
+        ->set('password', 'new-password-123')
+        ->set('password_confirmation', 'new-password-123')
+        ->call('save')
+        ->assertSet('password', null)
+        ->assertSet('password_confirmation', null);
+});
+
+it('validates email format', function () {
+    Volt::test('users.update', ['user' => $this->original])
+        ->set('user.email', 'invalid-email')
+        ->call('save')
+        ->assertHasErrors(['user.email' => 'email']);
+});
