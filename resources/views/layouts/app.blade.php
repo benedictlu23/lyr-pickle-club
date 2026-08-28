@@ -89,12 +89,12 @@
             <x-side-bar smart collapsible>
                 <x-slot:brand>
                     <div class="my-4 flex items-center justify-center">
-                        <img src="{{ asset('/assets/images/tsui.png') }}" width="40" height="40" />
+                        <img src="{{ asset('/assets/images/LYR-PickleClub.png') }}" width="150" height="150" />
                     </div>
                 </x-slot:brand>
                 <x-slot:brand-collapsed>
                     <div class="my-4 flex items-center justify-center">
-                        <img src="{{ asset('/assets/images/tsui.png') }}" width="20" height="20" />
+                        <img src="{{ asset('/assets/images/LYR-PickleClub.png') }}" width="80" height="80" />
                     </div>
                 </x-slot:brand-collapsed>
                 <x-side-bar.item text="Overview" icon="home" :route="route('dashboard')" />

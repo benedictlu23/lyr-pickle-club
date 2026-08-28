@@ -32,8 +32,8 @@ new #[Layout('layouts.guest')] class extends Component {
 
     <!-- RECEIPT HEADER -->
     <div class="text-center pb-6 sm:pb-8 border-b-2 border-dashed border-slate-200 dark:border-slate-800">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-lime-400 text-slate-950 text-2xl font-black mb-3 shadow-md">
-            🎾
+        <div class="flex items-center justify-center h-full">
+            <img src="{{ asset('/assets/images/LYR-PickleClub.png') }}" width="80" height="80" />
         </div>
         <h1 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white uppercase print:text-black">
             LYR Pickleball Club

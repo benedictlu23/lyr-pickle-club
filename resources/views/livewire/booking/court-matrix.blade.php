@@ -311,18 +311,11 @@ new class extends Component {
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-800/80">
             <!-- Title & Status -->
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-lime-500/15 border border-lime-500/30 flex items-center justify-center text-lime-700 dark:text-lime-400 font-bold text-lg sm:text-xl shadow-xs flex-shrink-0">
-                    🎾
-                </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h2 class="text-lg sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white uppercase">
-                            Court Schedule Grid
+                            Book Your Pickleball Court
                         </h2>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
-                            Live
-                        </span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                         Select available slots to reserve your court with instant zero-friction checkout.
@@ -432,33 +425,6 @@ new class extends Component {
 
         <!-- LEGEND BAR -->
         <div class="mt-3 sm:mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/60 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-xs">
-            <div class="flex flex-wrap items-center gap-2 sm:gap-4">
-                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-                    <span class="w-3 h-3 rounded bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-[9px] text-lime-600 dark:text-lime-400 font-bold">●</span>
-                    <span>Available</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-                    <span class="w-3 h-3 rounded bg-lime-500 text-slate-950 flex items-center justify-center text-[9px] font-bold">✓</span>
-                    <span class="text-lime-700 dark:text-lime-400 font-semibold">Selected</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-                    <span class="w-3 h-3 rounded bg-amber-500/20 border border-amber-500/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-[9px]">⚡</span>
-                    <span class="text-amber-700 dark:text-amber-300 font-medium">Open Play</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-                    <span class="w-3 h-3 rounded bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-[9px]">⏳</span>
-                    <span>Awaiting</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-                    <span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 text-slate-500 flex items-center justify-center text-[9px]">🔒</span>
-                    <span class="text-slate-500 dark:text-slate-400">Reserved</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-                    <span class="w-3 h-3 rounded bg-red-100 dark:bg-red-950/40 border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center text-[9px]">🛠️</span>
-                    <span class="text-red-600 dark:text-red-400/80">Maintenance</span>
-                </div>
-            </div>
-
             <div class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 text-[11px] sm:text-xs">
                 <span class="inline-block w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400"></span>
                 <span>Peak Evening: <strong class="text-slate-700 dark:text-slate-300">6:00 PM – 10:00 PM (+20%)</strong></span>
@@ -714,10 +680,17 @@ new class extends Component {
                     <button
                         type="button"
                         wire:click="openCheckout"
+                        wire:loading.attr="disabled"
                         class="flex-1 sm:flex-initial px-5 sm:px-6 py-2 sm:py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider transition shadow-md shadow-lime-500/30 flex items-center justify-center gap-2 cursor-pointer"
                     >
-                        <span>Book Now</span>
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                       
+                        <div wire:loading.remove class="flex gap-2">
+                            <span >Book Now </span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </div>
+                        <div wire:loading class="flex gap-2">
+                            <span>Please wait...</span>
+                        </div>
                     </button>
                 </div>
             </div>
@@ -920,7 +893,6 @@ new class extends Component {
                         >
                             <span wire:loading.remove>Confirm & Reserve Court</span>
                             <span wire:loading class="inline-flex items-center gap-2">
-                                <svg class="animate-spin h-5 w-5 text-slate-950" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                                 Securing your slots...
                             </span>
                         </button>

@@ -60,15 +60,10 @@
         <div class="min-h-screen flex flex-col justify-between items-center py-4 sm:py-8 px-3 sm:px-6 relative">
             <div class="w-full max-w-4xl flex items-center justify-between pb-4">
                 <a href="{{ route('welcome') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 text-slate-950 flex items-center justify-center font-black text-lg sm:text-xl shadow-md group-hover:scale-105 transition">
-                        🎾
-                    </div>
+                    <img src="{{ asset('/assets/images/LYR-PickleClub.png') }}" width="70" height="70" />
                     <div>
                         <span class="text-base sm:text-lg font-black tracking-tight uppercase text-slate-900 dark:text-white group-hover:text-lime-500 dark:group-hover:text-lime-400 transition">
-                            LYR Pickleball
-                        </span>
-                        <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30 ml-1">
-                            Club
+                            LYR Pickleball Club
                         </span>
                     </div>
                 </a>

@@ -70,19 +70,16 @@
             <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
                 <!-- LOGO & VENUE NAME -->
                 <a href="{{ route('welcome') }}" class="flex items-center gap-2 sm:gap-3 group min-w-0">
-                    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-lime-400 to-emerald-500 text-slate-950 flex items-center justify-center font-black text-lg sm:text-2xl shadow-md group-hover:scale-105 transition flex-shrink-0">
-                        🎾
-                    </div>
+                    {{-- <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-lime-400 to-emerald-500 text-slate-950 flex items-center justify-center font-black text-lg sm:text-2xl shadow-md group-hover:scale-105 transition flex-shrink-0"> --}}
+                        <img src="{{ asset('/assets/images/LYR-PickleClub.png') }}" width="50" height="50" />
+                    {{-- </div> --}}
                     <div class="truncate">
                         <div class="flex items-center gap-1.5 sm:gap-2">
                             <span class="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white uppercase group-hover:text-lime-500 dark:group-hover:text-lime-400 transition truncate">
-                                LYR Pickleball
-                            </span>
-                            <span class="hidden xs:inline-block px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30">
-                                Club
+                                LYR Pickleball Club
                             </span>
                         </div>
-                        <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tagum City • Premier Sports Venue</p>
+                        <p class="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tagum City • Agro Inland Resort</p>
                     </div>
                 </a>
 
@@ -117,27 +114,10 @@
                     <a
                         href="{{ route('find-booking') }}"
                         class="px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white border border-slate-200 dark:border-slate-800 text-xs font-bold transition flex items-center gap-1.5 sm:gap-2"
-                        title="Find Booking"
-                    >
+                        title="Find Booking">
                         <svg class="w-4 h-4 text-lime-600 dark:text-lime-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         <span><span class="hidden sm:inline">Find </span>Booking</span>
                     </a>
-
-                    @auth
-                        <a
-                            href="{{ route('dashboard') }}"
-                            class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 text-xs font-black uppercase tracking-wider transition shadow-md shadow-lime-500/20"
-                        >
-                            <span class="hidden sm:inline">Admin </span>Dashboard
-                        </a>
-                    @else
-                        <a
-                            href="{{ route('login') }}"
-                            class="px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 text-xs font-semibold transition border border-slate-200 dark:border-slate-800"
-                        >
-                            Sign In
-                        </a>
-                    @endauth
                 </div>
             </div>
         </header>
@@ -145,21 +125,26 @@
         <!-- HERO INTRO STRIP -->
         <section class="relative pt-4 sm:pt-8 pb-2 sm:pb-4 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold mb-2 sm:mb-3">
-                        <span class="w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400 animate-pulse"></span>
-                        Open Daily: <strong>6:00 AM – 12:00 AM Midnight</strong>
+                <div class="w-full">
+                    <div class="-z-40">
+                        <img src="{{ asset('/assets/images/carousel/1.png') }}" alt="">
                     </div>
-                    <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-slate-900 dark:text-white leading-tight">
-                        Book Your Pickleball Court
-                    </h1>
-                    <p class="text-xs sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 sm:mt-2 max-w-2xl">
-                        Experience Tagum’s premium tournament-grade acrylic courts. Pick your date, select your preferred time slots, and complete your reservation instantly.
-                    </p>
+                    {{-- <div class="z-40">
+                        <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold mb-2 sm:mb-3">
+                            <span class="w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400 animate-pulse"></span>
+                            Open Daily: <strong>6:00 AM – 12:00 AM Midnight</strong>
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-slate-900 dark:text-white leading-tight">
+                            Book Your Pickleball Court
+                        </h1>
+                        <p class="text-xs sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 sm:mt-2 max-w-2xl">
+                            Experience Tagum’s premium tournament-grade acrylic courts. Pick your date, select your preferred time slots, and complete your reservation instantly.
+                        </p>
+                    </div> --}}
                 </div>
 
                 <!-- KEY SPECS PILLS -->
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
+                {{-- <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
                     <span class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-xs font-medium">
                         ⚡ 4 Tournament Courts
                     </span>
@@ -169,7 +154,7 @@
                     <span class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-xs font-medium">
                         💡 LED Stadium Lights
                     </span>
-                </div>
+                </div> --}}
             </div>
         </section>
 

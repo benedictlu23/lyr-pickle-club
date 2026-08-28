@@ -79,9 +79,6 @@ new #[Layout('layouts.guest')] class extends Component {
     <!-- SEARCH HEADER CARD -->
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xl text-slate-900 dark:text-white mb-6 sm:mb-8 transition-colors duration-200">
         <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-lime-500/15 text-lime-700 dark:text-lime-400 border border-lime-500/30 flex items-center justify-center text-xl sm:text-2xl font-bold flex-shrink-0">
-                🔍
-            </div>
             <div>
                 <h1 class="text-xl sm:text-3xl font-black uppercase tracking-tight text-slate-900 dark:text-white">
                     Find My Booking
@@ -101,7 +98,7 @@ new #[Layout('layouts.guest')] class extends Component {
                 <input
                     type="text"
                     wire:model="query"
-                    placeholder="Enter Reference Code (e.g. LYR-DINK01) or Mobile Number"
+                    placeholder="voucher code or Mobile number"
                     class="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-lime-500 dark:focus:border-lime-400 focus:ring-1 focus:ring-lime-500 uppercase font-mono tracking-wider transition"
                 />
             </div>
