@@ -61,7 +61,7 @@
 
         <!-- TOP NOTIFICATION BANNER -->
         <div class="bg-gradient-to-r from-lime-600 via-emerald-600 to-lime-500 text-slate-950 dark:from-emerald-950 dark:via-slate-900 dark:to-lime-950 dark:text-lime-300 dark:border-b dark:border-emerald-900/60 text-xs font-black py-2 px-4 text-center tracking-wide flex items-center justify-center gap-2 shadow-md transition-colors duration-200">
-            <span>⚡ Open Play Rally Every Thursday & Saturday Morning (8:00 AM – 11:00 AM)!</span>
+            <span>Agro Inland Resort Pickle Ball Club.</span>
             <span class="hidden sm:inline font-normal">| All skill levels welcome</span>
         </div>
 
@@ -202,7 +202,7 @@
                 </div>
                 <div class="flex items-center gap-4 text-slate-600 dark:text-slate-400 font-medium">
                     <a href="{{ route('find-booking') }}" class="hover:text-lime-600 dark:hover:text-lime-400 transition">Find Booking</a>
-                    <a href="{{ route('login') }}" class="hover:text-lime-600 dark:hover:text-lime-400 transition">Manager Portal</a>
+                    {{-- <a href="{{ route('login') }}" class="hover:text-lime-600 dark:hover:text-lime-400 transition">Manager Portal</a> --}}
                 </div>
                 <div>
                     © {{ date('Y') }} LYR Pickleball Club. All rights reserved.

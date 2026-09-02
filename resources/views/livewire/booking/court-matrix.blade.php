@@ -426,8 +426,8 @@ new class extends Component {
         <!-- LEGEND BAR -->
         <div class="mt-3 sm:mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/60 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-xs">
             <div class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5 text-[11px] sm:text-xs">
-                <span class="inline-block w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400"></span>
-                <span>Peak Evening: <strong class="text-slate-700 dark:text-slate-300">6:00 PM – 10:00 PM (+20%)</strong></span>
+                {{-- <span class="inline-block w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400"></span> --}}
+                {{-- <span>Peak Evening: <strong class="text-slate-700 dark:text-slate-300">6:00 PM – 10:00 PM (+20%)</strong></span> --}}
             </div>
         </div>
     </div>
@@ -595,16 +595,16 @@ new class extends Component {
                                         {{-- 4. AWAITING / PENDING PAYMENT --}}
                                         @elseif ($cell['state'] === 'pending')
                                             <div class="w-full h-14 sm:h-16 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-500/20 p-2 sm:p-2.5 flex flex-col justify-between text-left">
-                                                <div class="flex items-center justify-between">
+                                                <div class="flex items-center justify-center content-center">
                                                     <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
                                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping"></span>
                                                         Awaiting
                                                     </span>
-                                                    <span class="text-[9px] sm:text-[10px] text-amber-800 dark:text-amber-300 font-mono font-bold">{{ $cell['reference_code'] }}</span>
+                                                    {{-- <span class="text-[9px] sm:text-[10px] text-amber-800 dark:text-amber-300 font-mono font-bold">{{ $cell['reference_code'] }}</span> --}}
                                                 </div>
-                                                <div class="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                                                {{-- <div class="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 truncate">
                                                     {{ $cell['customer_name'] }}
-                                                </div>
+                                                </div> --}}
                                             </div>
 
                                         {{-- 5. CONFIRMED / BOOKED --}}
@@ -615,9 +615,9 @@ new class extends Component {
                                                         🔒 Reserved
                                                     </span>
                                                 </div>
-                                                <div class="text-[9px] sm:text-[10px] text-slate-500 truncate">
+                                                {{-- <div class="text-[9px] sm:text-[10px] text-slate-500 truncate">
                                                     {{ $cell['reference_code'] }}
-                                                </div>
+                                                </div> --}}
                                             </div>
 
                                         {{-- 6. MAINTENANCE / BLOCKED --}}
@@ -838,7 +838,7 @@ new class extends Component {
                     <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
                         @if ($paymentMethod === 'gcash')
                             <div class="flex items-center gap-2">
-                                <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 0917-888-9999 (LYR Pickleball Club)
+                                <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09352072500 (LYR Pickleball Club)
                             </div>
                         @elseif ($paymentMethod === 'maya')
                             <div class="flex items-center gap-2">
