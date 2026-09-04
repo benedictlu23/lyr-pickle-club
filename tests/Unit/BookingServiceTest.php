@@ -99,6 +99,84 @@ test('it prevents creating booking when slot is already booked', function () {
     );
 });
 
+test('it generates time slots for midnight closing time', function () {
+    $slots = $this->bookingService->generateTimeSlots('06:00:00', '00:00:00');
+
+    expect($slots)->toHaveCount(18);
+    expect($slots[0]['key'])->toBe('06:00');
+    expect($slots[0]['start_label'])->toBe('6:00 AM');
+    expect($slots[17]['key'])->toBe('23:00');
+    expect($slots[17]['start_label'])->toBe('11:00 PM');
+    expect($slots[17]['end_label'])->toBe('12:00 AM');
+});
+
+test('it generates time slots for overnight hours spanning past midnight (e.g. 4pm to 2am)', function () {
+    $slots = $this->bookingService->generateTimeSlots('16:00:00', '02:00:00');
+
+    expect($slots)->toHaveCount(10);
+    expect($slots[0]['key'])->toBe('16:00');
+    expect($slots[0]['start_label'])->toBe('4:00 PM');
+    expect($slots[7]['key'])->toBe('23:00');
+    expect($slots[7]['start_label'])->toBe('11:00 PM');
+    expect($slots[7]['end_label'])->toBe('12:00 AM');
+    expect($slots[8]['key'])->toBe('00:00');
+    expect($slots[8]['start_label'])->toBe('12:00 AM');
+    expect($slots[8]['end_label'])->toBe('1:00 AM');
+    expect($slots[9]['key'])->toBe('01:00');
+    expect($slots[9]['start_label'])->toBe('1:00 AM');
+    expect($slots[9]['end_label'])->toBe('2:00 AM');
+});
+
+test('it generates time slots for wide overnight hours (e.g. 4pm to 11am)', function () {
+    $slots = $this->bookingService->generateTimeSlots('16:00:00', '11:00:00');
+
+    expect($slots)->toHaveCount(19);
+    expect($slots[0]['key'])->toBe('16:00');
+    expect($slots[18]['key'])->toBe('10:00');
+    expect($slots[18]['start_label'])->toBe('10:00 AM');
+    expect($slots[18]['end_label'])->toBe('11:00 AM');
+});
+
+test('it calculates pricing for overnight peak rule spanning past midnight', function () {
+    $court = Court::factory()->create(['hourly_rate' => 300.00]);
+    $date = Carbon::parse('2026-08-31'); // Monday
+
+    PricingRule::create([
+        'name'            => 'Late Night Special',
+        'start_time'      => '22:00:00',
+        'end_time'        => '02:00:00',
+        'type'            => 'flat',
+        'rate_adjustment' => 50.00,
+        'days_of_week'    => ['monday'],
+        'is_active'       => true,
+    ]);
+
+    $priceInfoAt23 = $this->bookingService->calculateSlotPrice($court, $date, '23:00:00', '00:00:00');
+    expect($priceInfoAt23['price'])->toBe(350.0);
+    expect($priceInfoAt23['is_peak'])->toBeTrue();
+
+    $priceInfoAt01 = $this->bookingService->calculateSlotPrice($court, $date, '01:00:00', '02:00:00');
+    expect($priceInfoAt01['price'])->toBe(350.0);
+    expect($priceInfoAt01['is_peak'])->toBeTrue();
+});
+
+test('it detects slot override intersection when slot or override ends at midnight', function () {
+    $court = Court::factory()->create(['hourly_rate' => 350.00]);
+    $date = '2026-08-31';
+
+    $override = SlotOverride::create([
+        'court_id'   => $court->id,
+        'date'       => $date,
+        'start_time' => '22:00:00',
+        'end_time'   => '00:00:00',
+        'type'       => 'maintenance',
+        'title'      => 'Late Maintenance',
+    ]);
+
+    expect($override->intersectsSlot($court->id, $date, '23:00:00', '00:00:00'))->toBeTrue();
+    expect($override->intersectsSlot($court->id, $date, '21:00:00', '22:00:00'))->toBeFalse();
+});
+
 test('it prevents creating booking when slot is in maintenance', function () {
     $court = Court::factory()->create(['hourly_rate' => 350.00, 'is_active' => true]);
     $date = '2026-08-31';

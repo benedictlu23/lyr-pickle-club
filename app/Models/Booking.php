@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -16,6 +18,7 @@ class Booking extends Model
 
     protected $table = "pickle_bookings";
     protected $fillable = [
+        'user_id',
         'reference_code',
         'customer_name',
         'customer_email',
@@ -36,6 +39,11 @@ class Booking extends Model
         'subtotal_amount'       => 'decimal:2',
         'discount_or_surcharge' => 'decimal:2',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function slots(): HasMany
     {
@@ -83,5 +91,47 @@ class Booking extends Model
     public function hasProofOfPayment(): bool
     {
         return ! empty($this->proof_of_payment_path);
+    }
+
+    /**
+     * Get the earliest Carbon date/time among all booked slots.
+     */
+    public function earliestSlotDateTime(): ?Carbon
+    {
+        $earliest = null;
+
+        foreach ($this->slots as $slot) {
+            $slotDateStr = $slot->date instanceof \DateTimeInterface
+                ? $slot->date->format('Y-m-d')
+                : substr((string) $slot->date, 0, 10);
+
+            $slotDateTime = Carbon::parse($slotDateStr . ' ' . $slot->start_time);
+            if (! $earliest || $slotDateTime->isBefore($earliest)) {
+                $earliest = $slotDateTime;
+            }
+        }
+
+        return $earliest;
+    }
+
+    /**
+     * Determine if booking can still be cancelled based on facility cancellation window.
+     * Must be pending or confirmed, and now() must be prior to (earliest slot - window hours).
+     */
+    public function canBeCancelled(): bool
+    {
+        if (! in_array($this->status, ['pending', 'confirmed'], true)) {
+            return false;
+        }
+
+        $earliest = $this->earliestSlotDateTime();
+        if (! $earliest) {
+            return true;
+        }
+
+        $windowHours = config('pickleball.cancellation_window_hours', 24);
+        $cancellationDeadline = $earliest->copy()->subHours($windowHours);
+
+        return Carbon::now()->isBefore($cancellationDeadline);
     }
 }

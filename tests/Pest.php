@@ -6,7 +6,7 @@ pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature', 'Unit');
 
-pest()->in('Feature/Auth')->beforeEach(function () {
+pest()->in('Feature')->beforeEach(function () {
     $this->withoutVite();
 });
 

@@ -107,6 +107,13 @@ new class extends Component {
         if (empty($this->selectedSlots)) {
             return;
         }
+
+        if (auth()->check()) {
+            $this->customerName = auth()->user()->name ?? '';
+            $this->customerEmail = auth()->user()->email ?? '';
+            $this->customerPhone = auth()->user()->phone_number ?? '';
+        }
+
         $this->showCheckoutModal = true;
     }
 
@@ -170,12 +177,13 @@ new class extends Component {
             'customerEmail' => ['required', 'email', 'max:150'],
             'customerPhone' => ['required', 'string', 'min:7', 'max:20'],
             'paymentMethod' => ['required', 'in:gcash,maya,bank_transfer,cash'],
-            'paymentProof'  => ['nullable', 'image', 'max:5120'],
+            'paymentProof'  => ['required_unless:paymentMethod,cash', 'image', 'max:5120'],
             'notes'         => ['nullable', 'string', 'max:500'],
         ], [
             'customerName.required'  => 'Please enter your full name.',
             'customerEmail.required' => 'Please enter your email address for the booking receipt.',
             'customerPhone.required' => 'Please enter a contact number.',
+            'paymentProof.required_unless' => 'Proof of payment is required unless paying with cash.',
             'paymentProof.image'     => 'Proof of payment must be a valid image file (PNG, JPG, JPEG, WEBP).',
             'paymentProof.max'       => 'Proof of payment image must not exceed 5MB in size.',
         ]);
@@ -216,7 +224,7 @@ new class extends Component {
                 'slots'                 => $booking->slots->map(function ($s) {
                     return [
                         'court_name'  => $s->court->name,
-                        'date'        => $s->date->format('M d, Y'),
+                        'date'        => $s->date->format('l, M d, Y'),
                         'time_label'  => Carbon::createFromTimeString($s->start_time)->format('g:i A') . ' - ' . Carbon::createFromTimeString($s->end_time)->format('g:i A'),
                         'price'       => (float) $s->price,
                     ];
@@ -594,9 +602,9 @@ new class extends Component {
 
                                         {{-- 4. AWAITING / PENDING PAYMENT --}}
                                         @elseif ($cell['state'] === 'pending')
-                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-500/20 p-2 sm:p-2.5 flex flex-col justify-between text-left">
+                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-500/20 p-2 sm:p-2.5 flex flex-col justify-between text-left">
                                                 <div class="flex items-center justify-center content-center">
-                                                    <span class="text-[9px] sm:text-[10px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+                                                    <span class="text-[9px] sm:text-[15px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
                                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400 animate-ping"></span>
                                                         Awaiting
                                                     </span>
@@ -609,10 +617,10 @@ new class extends Component {
 
                                         {{-- 5. CONFIRMED / BOOKED --}}
                                         @elseif ($cell['state'] === 'booked')
-                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-slate-100/90 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 p-2 sm:p-2.5 flex flex-col justify-between text-left opacity-80">
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                                                        🔒 Reserved
+                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-slate-300 dark:bg-slate-800 border border-slate-500 dark:border-slate-800 p-2 sm:p-2.5 flex flex-col justify-between text-left opacity-80">
+                                                <div class="flex items-center justify-center">
+                                                    <span class="text-[9px] sm:text-[15px] font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1">
+                                                        🔒 Booked
                                                     </span>
                                                 </div>
                                                 {{-- <div class="text-[9px] sm:text-[10px] text-slate-500 truncate">
@@ -858,8 +866,12 @@ new class extends Component {
                     <!-- PROOF OF PAYMENT UPLOAD -->
                     <div>
                         <label class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            Proof of Payment Image
-                            <span class="text-slate-400 font-normal normal-case ml-1">(Optional / Recommended)</span>
+                            Proof of Payment Image 
+                            @if($paymentMethod !== 'cash')
+                                <span class="text-red-500">*</span>
+                            @else
+                                <span class="text-slate-400 font-normal normal-case ml-1">(Optional for Cash)</span>
+                            @endif
                         </label>
                         <div class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 sm:p-3">
                             <x-upload
@@ -922,6 +934,37 @@ new class extends Component {
                     <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Reference Code</span>
                     <span class="text-2xl sm:text-3xl font-black text-lime-600 dark:text-lime-400 font-mono tracking-wider">{{ $confirmedBooking['reference_code'] }}</span>
                     <span class="text-[10px] text-slate-500">Show this code at the reception desk</span>
+                </div>
+
+                <!-- RESERVED SCHEDULE & DATES DETAILS -->
+                <div class="bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 rounded-xl sm:rounded-2xl p-3.5 sm:p-4 text-left text-xs mb-4">
+                    <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 border-b border-slate-200 dark:border-slate-800 pb-1.5">
+                        <span class="flex items-center gap-1.5 text-lime-700 dark:text-lime-400">
+                            <span>📅</span> Confirmed Schedule ({{ count($confirmedBooking['slots'] ?? []) }} {{ count($confirmedBooking['slots'] ?? []) === 1 ? 'Slot' : 'Slots' }})
+                        </span>
+                        <span>Amount</span>
+                    </div>
+                    <div class="space-y-2 max-h-40 overflow-y-auto scrollbar-thin pr-1">
+                        @foreach (($confirmedBooking['slots'] ?? []) as $slot)
+                            <div class="flex items-center justify-between py-1 border-b border-slate-100 dark:border-slate-800/60 last:border-b-0">
+                                <div>
+                                    <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-lime-500"></span>
+                                        {{ $slot['court_name'] }}
+                                    </div>
+                                    <div class="text-[11px] font-semibold text-lime-700 dark:text-lime-400">
+                                        {{ $slot['date'] }}
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                                        {{ $slot['time_label'] }}
+                                    </div>
+                                </div>
+                                <div class="font-black text-slate-900 dark:text-white">
+                                    ₱{{ number_format((float)$slot['price'], 2) }}
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 <!-- SUMMARY DETAILS -->

@@ -19,6 +19,7 @@
         "php": "^8.2",
         "laravel/fortify": "^1.30",
         "laravel/framework": "^13.0",
+        "laravel/socialite": "*",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.0.0",
         "livewire/volt": "*",

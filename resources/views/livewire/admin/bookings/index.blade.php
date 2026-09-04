@@ -278,7 +278,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         <div class="text-[11px] text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                                             <span class="w-1.5 h-1.5 rounded-full bg-lime-500"></span>
                                             <span class="font-semibold">{{ $s->court->name }}</span>:
-                                            <span class="text-slate-500">{{ $s->date->format('M d') }} ({{ \Carbon\Carbon::createFromTimeString($s->start_time)->format('g:i A') }})</span>
+                                            <span class="text-slate-500">{{ \Carbon\Carbon::parse($s->date)->format('M d') }} ({{ \Carbon\Carbon::createFromTimeString($s->start_time)->format('g:i A') }})</span>
                                         </div>
                                     @endforeach
                                 </div>
@@ -424,7 +424,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div>
                                     <span class="font-bold">{{ $s->court->name }}</span>
                                     <div class="text-[11px] text-slate-500">
-                                        {{ $s->date->format('M d, Y') }} • {{ \Carbon\Carbon::createFromTimeString($s->start_time)->format('g:i A') }} - {{ \Carbon\Carbon::createFromTimeString($s->end_time)->format('g:i A') }}
+                                        {{ \Carbon\Carbon::parse($s->date)->format('M d, Y') }} • {{ \Carbon\Carbon::createFromTimeString($s->start_time)->format('g:i A') }} - {{ \Carbon\Carbon::createFromTimeString($s->end_time)->format('g:i A') }}
                                     </div>
                                 </div>
                                 <span class="font-bold text-lime-500">₱{{ number_format((float)$s->price, 2) }}</span>

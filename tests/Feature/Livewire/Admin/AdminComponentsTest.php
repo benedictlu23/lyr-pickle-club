@@ -41,11 +41,26 @@ test('admin can create and toggle active status on court', function () {
     expect($court->fresh()->is_active)->toBeFalse();
 });
 
-test('admin can update operating hours and create slot overrides', function () {
+test('admin can update operating hours with 12am midnight closing', function () {
+    Volt::test('admin.operating-hours.index')
+        ->set('hours.sunday.opening_time', '16:00')
+        ->set('hours.sunday.closing_time', '00:00')
+        ->call('saveOperatingHours')
+        ->assertHasNoErrors();
+
+    $this->assertDatabaseHas('pickle_operating_hours', [
+        'day_of_week'  => 'sunday',
+        'opening_time' => '16:00:00',
+        'closing_time' => '00:00:00',
+    ]);
+});
+
+test('admin can update operating hours and create and edit slot overrides', function () {
     $court = Court::factory()->create(['name' => 'Court 1']);
     $date = Carbon::today()->format('Y-m-d');
 
-    Volt::test('admin.operating-hours.index')
+    // 1. Create Override
+    $component = Volt::test('admin.operating-hours.index')
         ->set('overrideDate', $date)
         ->set('courtId', $court->id)
         ->set('startTime', '08:00')
@@ -56,11 +71,19 @@ test('admin can update operating hours and create slot overrides', function () {
         ->call('saveSlotOverride')
         ->assertHasNoErrors();
 
-    $this->assertDatabaseHas('pickle_slot_overrides', [
-        'title'          => 'Weekend Open Rally',
-        'type'           => 'open_play',
-        'fee_per_person' => 180.00,
-    ]);
+    $override = \App\Models\SlotOverride::where('title', 'Weekend Open Rally')->first();
+    expect($override)->not->toBeNull();
+    expect((float) $override->fee_per_person)->toBe(180.0);
+
+    // 2. Edit Override
+    $component->call('openEditOverrideModal', $override->id)
+        ->set('overrideTitle', 'Updated Open Rally')
+        ->set('feePerPerson', 200.00)
+        ->call('saveSlotOverride')
+        ->assertHasNoErrors();
+
+    expect($override->fresh()->title)->toBe('Updated Open Rally');
+    expect((float) $override->fresh()->fee_per_person)->toBe(200.0);
 });
 
 test('admin can create pricing rule', function () {

@@ -12,7 +12,7 @@ test('court matrix renders successfully with active courts', function () {
     Volt::test('booking.court-matrix')
         ->assertStatus(200)
         ->assertSee('Center Court')
-        ->assertSee('Court Schedule Grid');
+        ->assertSee('Book Your Pickleball Court');
 });
 
 test('slots can be selected and checkout modal opens', function () {
@@ -43,7 +43,10 @@ test('customer can complete court booking with zero registration', function () {
         ->assertSet('showConfirmationModal', true)
         ->assertSet('confirmedBooking', function ($confirmed) {
             return str_starts_with($confirmed['reference_code'], 'LYR-')
-                && $confirmed['customer_name'] === 'Carlos Yulo';
+                && $confirmed['customer_name'] === 'Carlos Yulo'
+                && count($confirmed['slots']) === 1
+                && !empty($confirmed['slots'][0]['date'])
+                && !empty($confirmed['slots'][0]['time_label']);
         });
 
     $this->assertDatabaseHas('pickle_bookings', [

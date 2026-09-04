@@ -9,6 +9,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
+
 class User extends Authenticatable
 {
     use HasFactory;
@@ -19,8 +22,13 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
+        'phone_number',
+        'avatar_path',
         'role',
         'password',
+        'phone_verified_at',
+        'google_id',
+        'facebook_id',
     ];
 
     protected $hidden = [
@@ -32,8 +40,14 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'phone_verified_at' => 'datetime',
         'password'          => 'hashed',
     ];
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
 
     public function isAdmin(): bool
     {
@@ -45,8 +59,28 @@ class User extends Authenticatable
         return in_array($this->role, ['admin', 'manager'], true);
     }
 
+    public function isCustomer(): bool
+    {
+        return ! $this->isManager();
+    }
+
     public function canManageCourts(): bool
     {
         return $this->isManager();
+    }
+
+    public function hasVerifiedPhone(): bool
+    {
+        return $this->phone_verified_at !== null;
+    }
+
+    public function getAvatarUrlAttribute(): string
+    {
+        if ($this->avatar_path && Storage::disk('public')->exists($this->avatar_path)) {
+            return Storage::disk('public')->url($this->avatar_path);
+        }
+
+        $name = urlencode($this->name ?: 'User');
+        return "https://ui-avatars.com/api/?name={$name}&color=84cc16&background=0f172a&bold=true";
     }
 }

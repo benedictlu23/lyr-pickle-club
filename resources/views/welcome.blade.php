@@ -113,11 +113,36 @@
 
                     <a
                         href="{{ route('find-booking') }}"
-                        class="px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white border border-slate-200 dark:border-slate-800 text-xs font-bold transition flex items-center gap-1.5 sm:gap-2"
+                        class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white border border-slate-200 dark:border-slate-800 text-xs font-bold transition flex items-center gap-1.5"
                         title="Find Booking">
                         <svg class="w-4 h-4 text-lime-600 dark:text-lime-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <span><span class="hidden sm:inline">Find </span>Booking</span>
+                        <span class="hidden sm:inline">Find Booking</span>
                     </a>
+
+                    @auth
+                        <div class="flex items-center gap-2">
+                            <a
+                                href="{{ auth()->user()->isCustomer() ? route('customer.dashboard') : route('dashboard') }}"
+                                class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 shadow-xs"
+                            >
+                                <span>{{ auth()->user()->isCustomer() ? 'My Bookings' : 'Admin Panel' }}</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}" class="inline">
+                                @csrf
+                                <button type="submit" class="px-3 py-2 sm:py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition">
+                                    Sign Out
+                                </button>
+                            </form>
+                        </div>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 text-xs font-black uppercase tracking-wider transition shadow-xs flex items-center gap-1.5"
+                        >
+                            <span>Sign In</span>
+                        </a>
+                    @endauth
                 </div>
             </div>
         </header>

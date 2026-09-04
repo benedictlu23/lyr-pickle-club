@@ -12,6 +12,13 @@ use Livewire\Volt\Component;
 new #[Layout('layouts.app')] class extends Component {
     public ?string $previewProofUrl = null;
 
+    public function mount(): void
+    {
+        if (auth()->check() && auth()->user()->isCustomer()) {
+            $this->redirect(route('customer.dashboard'));
+        }
+    }
+
     public function approveBooking(int $bookingId, BookingService $bookingService): void
     {
         $booking = Booking::find($bookingId);
