@@ -29,12 +29,19 @@ class VonageSmsService implements SmsServiceInterface
         }
 
         try {
+            // Ensure phone number is in international E.164 format without leading '+'
+            $to = preg_replace('/[^0-9]/', '', $phoneNumber);
+            if (str_starts_with($to, '0') && strlen($to) === 11) {
+                // Convert Philippine 09XXXXXXXXX to 639XXXXXXXXX
+                $to = '63' . substr($to, 1);
+            }
+
             $message = "Your LYR Pickleball Club verification code is: {$code}. Valid for 10 minutes. Do not share this code.";
 
             $response = Http::asForm()->timeout(10)->post('https://rest.nexmo.com/sms/json', [
                 'api_key'    => $this->apiKey,
                 'api_secret' => $this->apiSecret,
-                'to'         => $phoneNumber,
+                'to'         => $to,
                 'from'       => $this->senderId,
                 'text'       => $message,
             ]);

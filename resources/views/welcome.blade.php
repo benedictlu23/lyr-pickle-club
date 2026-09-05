@@ -136,12 +136,12 @@
                             </form>
                         </div>
                     @else
-                        <a
+                        <!-- <a
                             href="{{ route('login') }}"
                             class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 text-xs font-black uppercase tracking-wider transition shadow-xs flex items-center gap-1.5"
                         >
                             <span>Sign In</span>
-                        </a>
+                        </a> -->
                     @endauth
                 </div>
             </div>

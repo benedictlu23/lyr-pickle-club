@@ -41,16 +41,21 @@ new #[Layout('layouts.guest')] #[Title('Sign in with Phone')] class extends Comp
 
         $this->isNewAccount = ($user === null);
 
-        if (OtpVerification::isRateLimited($this->phone, 60)) {
-            $this->errorMessage = 'Please wait a minute before requesting another verification code.';
+        if (OtpVerification::isRateLimited($this->phone, 180)) {
+            $this->errorMessage = 'Please wait 3 minutes before requesting another verification code.';
             return;
         }
 
         $otpRecord = OtpVerification::generateFor($this->phone, 10);
-        $smsService->sendOtp($this->phone, $otpRecord->otp_code);
+        $sent = $smsService->sendOtp($this->phone, $otpRecord->otp_code);
 
-        // In local/testing mode, surface the debug OTP code for smooth pair-programming and evaluation
-        if (app()->environment('local', 'testing')) {
+        if (! $sent && config('services.sms.driver') !== 'local') {
+            $this->errorMessage = 'Unable to send SMS code. Please verify your phone number and SMS provider.';
+            return;
+        }
+
+        // Only surface the debug OTP code banner if using the local test driver
+        if (config('services.sms.driver') === 'local') {
             $this->debugOtpCode = $otpRecord->otp_code;
         }
 
@@ -155,8 +160,8 @@ new #[Layout('layouts.guest')] #[Title('Sign in with Phone')] class extends Comp
         @endif
 
         <!-- DEBUG OTP HELPER BADGE (LOCAL DRIVER) -->
-        <!-- @if ($debugOtpCode)
-            <div class="mb-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs flex items-center justify-between">
+        @if ($debugOtpCode)
+             <div class="mb-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs flex items-center justify-between">
                 <div>
                     <span class="font-bold uppercase tracking-wider text-[10px] block text-amber-500">Local Testing Driver Active</span>
                     <span>Your OTP is: <strong class="text-base font-mono text-amber-500 dark:text-amber-300 ml-1">{{ $debugOtpCode }}</strong></span>
@@ -168,8 +173,8 @@ new #[Layout('layouts.guest')] #[Title('Sign in with Phone')] class extends Comp
                 >
                     Auto-Fill
                 </button>
-            </div>
-        @endif -->
+            </div> 
+        @endif
 
         <!-- STEP 1: ENTER PHONE NUMBER -->
         @if ($step === 1)
@@ -200,7 +205,7 @@ new #[Layout('layouts.guest')] #[Title('Sign in with Phone')] class extends Comp
                     <input
                         type="text"
                         wire:model="name"
-                        placeholder="e.g. Alex Santos"
+                        placeholder="e.g. Benedict Lu"
                         class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lime-500 transition"
                     />
                 </div>
@@ -255,13 +260,17 @@ new #[Layout('layouts.guest')] #[Title('Sign in with Phone')] class extends Comp
                     <span wire:loading wire:target="verifyOtp">Verifying...</span>
                 </button>
 
-                <div class="flex items-center justify-between pt-2 text-xs">
+                <div class="flex items-center justify-between pt-2 text-xs" x-data="{ timer: 180 }" x-init="setInterval(() => { if (timer > 0) timer--; }, 1000)">
                     <button
                         type="button"
                         wire:click="resendOtp"
-                        class="text-slate-500 hover:text-slate-900 dark:hover:text-white font-semibold transition"
+                        x-bind:disabled="timer > 0"
+                        x-on:click="timer = 180"
+                        class="font-semibold transition disabled:opacity-50"
+                        :class="timer > 0 ? 'text-slate-400 cursor-not-allowed' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
                     >
-                        Resend Code
+                        <span x-show="timer === 0">Resend Code</span>
+                        <span x-show="timer > 0" x-cloak>Resend Code in <span x-text="Math.floor(timer / 60) + ':' + String(timer % 60).padStart(2, '0')"></span></span>
                     </button>
                     <button
                         type="button"
