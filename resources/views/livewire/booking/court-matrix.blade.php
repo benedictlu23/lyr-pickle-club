@@ -876,7 +876,7 @@ new class extends Component {
                     <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
                         @if ($paymentMethod === 'gcash')
                             <div class="flex items-center gap-2">
-                                <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09364911315 (Jessa Gamutan)
+                                <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09364911315 (JE**A G.)
                             </div>
                         @elseif ($paymentMethod === 'maya')
                             <div class="flex items-center gap-2">
