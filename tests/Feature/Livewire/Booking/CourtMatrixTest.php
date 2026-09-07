@@ -76,3 +76,13 @@ test('date selection and navigation works across 1-month range', function () {
         ->assertSet('selectedDate', $today);
 });
 
+test('uploaded proof of payment can be deleted via deleteUpload', function () {
+    $file = \Illuminate\Http\UploadedFile::fake()->image('receipt.png');
+
+    Volt::test('booking.court-matrix')
+        ->set('paymentProof', $file)
+        ->assertSet('paymentProof', $file)
+        ->call('deleteUpload', ['temporary_name' => 'receipt.png'])
+        ->assertSet('paymentProof', null);
+});
+

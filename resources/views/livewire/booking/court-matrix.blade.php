@@ -245,6 +245,36 @@ new class extends Component {
         }
     }
 
+    public function deleteUpload(mixed $content = []): void
+    {
+        if (! $this->paymentProof) {
+            return;
+        }
+
+        if (is_array($this->paymentProof)) {
+            $targetName = is_array($content) ? ($content['temporary_name'] ?? null) : null;
+            $this->paymentProof = array_values(array_filter(
+                $this->paymentProof,
+                function ($file) use ($targetName) {
+                    if ($file instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
+                        if ($targetName && $file->getFilename() === $targetName) {
+                            rescue(fn () => $file->delete(), report: false);
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+            ));
+        } else {
+            if ($this->paymentProof instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
+                rescue(fn () => $this->paymentProof->delete(), report: false);
+            }
+            $this->paymentProof = null;
+        }
+
+        $this->resetErrorBag('paymentProof');
+    }
+
     public function with(BookingService $bookingService): array
     {
         $currentDate = Carbon::parse($this->selectedDate);
@@ -538,67 +568,67 @@ new class extends Component {
                                         {{-- 1. SELECTED BY USER --}}
                                         @elseif ($isSelected)
                                             <button
-                                                type="button"
-                                                wire:click="toggleSlot({{ $courtId }}, '{{ $schedule['date'] }}', '{{ $slot['start_time'] }}', '{{ $slot['end_time'] }}', {{ $cell['price'] }}, {{ $cell['base_rate'] }}, '{{ addslashes($court->name) }}', '{{ $slot['label'] }}', {{ $cell['is_peak'] ? 'true' : 'false' }}, '{{ addslashes($cell['rule_name'] ?? '') }}')"
-                                                class="w-full h-14 sm:h-16 rounded-xl bg-lime-500 text-slate-950 p-2 sm:p-2.5 flex flex-col justify-between font-bold border-2 border-lime-400 dark:border-lime-300 shadow-md shadow-lime-500/30 transition transform scale-[0.98] cursor-pointer"
-                                            >
-                                                <div class="flex items-center justify-between text-xs leading-none">
-                                                    <span class="uppercase tracking-wider text-[9px] sm:text-[10px] font-black">SELECTED</span>
-                                                    <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-950 text-lime-400 flex items-center justify-center text-[9px] sm:text-[10px]">✓</span>
-                                                </div>
-                                                <div class="flex items-end justify-between leading-none">
-                                                    <span class="text-[10px] sm:text-[11px] font-semibold text-slate-900">{{ $slot['start_label'] }}</span>
-                                                    <span class="text-xs sm:text-sm font-black">₱{{ number_format((float)$cell['price'], 0) }}</span>
-                                                </div>
+                                                    type="button"
+                                                    wire:click="toggleSlot({{ $courtId }}, '{{ $schedule['date'] }}', '{{ $slot['start_time'] }}', '{{ $slot['end_time'] }}', {{ $cell['price'] }}, {{ $cell['base_rate'] }}, '{{ addslashes($court->name) }}', '{{ $slot['label'] }}', {{ $cell['is_peak'] ? 'true' : 'false' }}, '{{ addslashes($cell['rule_name'] ?? '') }}')"
+                                                    class="w-full h-14 sm:h-16 rounded-xl bg-lime-500 text-slate-950 p-2 sm:p-2.5 flex flex-col justify-between font-bold border-2 border-lime-400 dark:border-lime-300 shadow-md shadow-lime-500/30 transition transform scale-[0.98] cursor-pointer"
+                                                >
+                                                    <div class="flex items-center justify-between text-xs leading-none">
+                                                        <span class="uppercase tracking-wider text-[9px] sm:text-[10px] font-black">SELECTED</span>
+                                                        <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-950 text-lime-400 flex items-center justify-center text-[9px] sm:text-[10px]">✓</span>
+                                                    </div>
+                                                    <div class="flex items-end justify-between leading-none">
+                                                        <span class="text-[10px] sm:text-[11px] font-semibold text-slate-900">{{ $slot['start_label'] }}</span>
+                                                        <span class="text-xs sm:text-sm font-black">₱{{ number_format((float)$cell['price'], 0) }}</span>
+                                                    </div>
                                             </button>
 
                                         {{-- 2. AVAILABLE SLOT --}}
                                         @elseif ($cell['state'] === 'available')
                                             <button
-                                                type="button"
-                                                wire:click="toggleSlot({{ $courtId }}, '{{ $schedule['date'] }}', '{{ $slot['start_time'] }}', '{{ $slot['end_time'] }}', {{ $cell['price'] }}, {{ $cell['base_rate'] }}, '{{ addslashes($court->name) }}', '{{ $slot['label'] }}', {{ $cell['is_peak'] ? 'true' : 'false' }}, '{{ addslashes($cell['rule_name'] ?? '') }}')"
-                                                class="w-full h-14 sm:h-16 rounded-xl bg-slate-50/90 hover:bg-lime-50/90 border border-slate-200 hover:border-lime-500/60 dark:bg-slate-950/80 dark:hover:bg-slate-800 dark:border-slate-800 dark:hover:border-lime-500/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer shadow-2xs"
-                                            >
-                                                <div class="flex items-center justify-between text-xs">
-                                                    <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-lime-700 dark:group-hover:text-lime-400 transition">
-                                                        Available
-                                                    </span>
-                                                    @if ($cell['is_peak'])
-                                                        <span class="text-[8px] sm:text-[9px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded">
-                                                            Peak
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                                <div class="flex items-end justify-between">
-                                                    <span class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition">
-                                                        Select
-                                                    </span>
-                                                    <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-lime-600 dark:group-hover:text-lime-400 transition">
-                                                        ₱{{ number_format((float)$cell['price'], 0) }}
-                                                    </span>
-                                                </div>
+                                                        type="button"
+                                                        wire:click="toggleSlot({{ $courtId }}, '{{ $schedule['date'] }}', '{{ $slot['start_time'] }}', '{{ $slot['end_time'] }}', {{ $cell['price'] }}, {{ $cell['base_rate'] }}, '{{ addslashes($court->name) }}', '{{ $slot['label'] }}', {{ $cell['is_peak'] ? 'true' : 'false' }}, '{{ addslashes($cell['rule_name'] ?? '') }}')"
+                                                        class="w-full h-14 sm:h-16 rounded-xl bg-slate-50/90 hover:bg-lime-50/90 border border-slate-200 hover:border-lime-500/60 dark:bg-slate-950/80 dark:hover:bg-slate-800 dark:border-slate-800 dark:hover:border-lime-500/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer shadow-2xs"
+                                                    >
+                                                        <div class="flex items-center justify-between text-xs">
+                                                            <span class="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 group-hover:text-lime-700 dark:group-hover:text-lime-400 transition">
+                                                                Available
+                                                            </span>
+                                                            @if ($cell['is_peak'])
+                                                                <span class="text-[8px] sm:text-[9px] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 px-1 py-0.5 rounded">
+                                                                    Peak
+                                                                </span>
+                                                            @endif
+                                                        </div>
+                                                        <div class="flex items-end justify-between">
+                                                            <span class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition">
+                                                                Select
+                                                            </span>
+                                                            <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-lime-600 dark:group-hover:text-lime-400 transition">
+                                                                ₱{{ number_format((float)$cell['price'], 0) }}
+                                                            </span>
+                                                        </div>
                                             </button>
 
                                         {{-- 3. OPEN PLAY EVENT --}}
                                         @elseif ($cell['state'] === 'open_play')
                                             <button
-                                                type="button"
-                                                wire:click="viewOpenPlayDetails({{ $cell['override_id'] }})"
-                                                class="w-full h-14 sm:h-16 rounded-xl bg-amber-50 hover:bg-amber-100/90 border border-amber-300 hover:border-amber-500 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 dark:border-amber-500/30 dark:hover:border-amber-400 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group shadow-2xs cursor-pointer"
-                                            >
-                                                <div class="flex items-center justify-between">
-                                                    <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded">
-                                                        ⚡ OPEN PLAY
-                                                    </span>
-                                                    <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 dark:text-lime-400">
-                                                        ₱{{ number_format((float)$cell['fee_per_person'], 0) }}
-                                                    </span>
-                                                </div>
-                                                <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-amber-900 dark:text-amber-200/90 truncate">
-                                                    <span class="truncate font-semibold">{{ $cell['title'] }}</span>
-                                                    <span class="text-[9px] text-amber-700 dark:text-amber-400 underline font-medium ml-1 flex-shrink-0">Info</span>
-                                                </div>
-                                            </button>
+                                                    type="button"
+                                                    wire:click="viewOpenPlayDetails({{ $cell['override_id'] }})"
+                                                    class="w-full h-14 sm:h-16 rounded-xl bg-amber-50 hover:bg-amber-100/90 border border-amber-300 hover:border-amber-500 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 dark:border-amber-500/30 dark:hover:border-amber-400 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group shadow-2xs cursor-pointer"
+                                                >
+                                                    <div class="flex items-center justify-between">
+                                                        <span class="inline-flex items-center gap-1 text-[6px] sm:text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded">
+                                                            ⚡ OPEN PLAY
+                                                        </span>
+                                                        <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 dark:text-lime-400">
+                                                            ₱{{ number_format((float)$cell['fee_per_person'], 0) }}
+                                                        </span>
+                                                    </div>
+                                                    <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-amber-900 dark:text-amber-200/90 truncate">
+                                                        <span class="truncate font-semibold">{{ $cell['title'] }}</span>
+                                                        <span class="text-[9px] text-amber-700 dark:text-amber-400 underline font-medium ml-1 flex-shrink-0">Info</span>
+                                                    </div>
+                                                </button>
 
                                         {{-- 4. AWAITING / PENDING PAYMENT --}}
                                         @elseif ($cell['state'] === 'pending')
@@ -631,19 +661,19 @@ new class extends Component {
                                         {{-- 6. MAINTENANCE / BLOCKED --}}
                                         @elseif ($cell['state'] === 'blocked')
                                             <button
-                                                type="button"
-                                                wire:click="viewBlockedDetails({{ $cell['override_id'] }})"
-                                                class="w-full h-14 sm:h-16 rounded-xl bg-red-50 hover:bg-red-100/80 border border-red-200 hover:border-red-300 dark:bg-red-950/20 dark:border-red-900/30 dark:hover:border-red-800/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer"
-                                            >
-                                                <div class="flex items-center justify-between">
-                                                    <span class="text-[9px] sm:text-[10px] font-bold text-red-700 dark:text-red-400/90 flex items-center gap-1">
-                                                        🛠️ {{ $cell['state_label'] }}
-                                                    </span>
-                                                    <span class="text-[9px] text-red-700 dark:text-red-400 underline font-medium">Details</span>
-                                                </div>
-                                                <div class="text-[9px] sm:text-[10px] text-red-600 dark:text-red-300/60 truncate">
-                                                    {{ $cell['reason'] }}
-                                                </div>
+                                                    type="button"
+                                                    wire:click="viewBlockedDetails({{ $cell['override_id'] }})"
+                                                    class="w-full h-14 sm:h-16 rounded-xl bg-purple-100 hover:bg-purple-200/80 border border-purple-300 hover:border-red-300 dark:bg-purple-950/20 dark:border-purple-900/30 dark:hover:border-purple-800/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer"
+                                                >
+                                                    <div class="flex items-center justify-between">
+                                                        <span class=" text-[9px] sm:text-[10px] font-bold text-dark-700 dark:text-gray-400/90 flex items-center gap-1">
+                                                            🛠️ {{ $cell['state_label'] }}
+                                                        </span>
+                                                        <span class="text-[9px] text-dark-700 dark:text-dark-400 underline font-medium">Details</span>
+                                                    </div>
+                                                    <div class="text-[9px] sm:text-[10px] text-dark-600 dark:text-dark-300/60 truncate">
+                                                        {{ $cell['reason'] }}
+                                                    </div>
                                             </button>
                                         @endif
                                     </td>
@@ -846,15 +876,15 @@ new class extends Component {
                     <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
                         @if ($paymentMethod === 'gcash')
                             <div class="flex items-center gap-2">
-                                <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09352072500 (LYR Pickleball Club)
+                                <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09364911315 (Jessa Gamutan)
                             </div>
                         @elseif ($paymentMethod === 'maya')
                             <div class="flex items-center gap-2">
-                                <span class="font-bold text-emerald-600 dark:text-emerald-400">Maya Merchant:</span> @LYRPickleClub / 0917-888-9999
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400">Maya Merchant:</span> NOT AVAILABLE
                             </div>
                         @elseif ($paymentMethod === 'bank_transfer')
                             <div class="flex items-center gap-2">
-                                <span class="font-bold text-purple-600 dark:text-purple-400">BDO Account:</span> 001234567890 (LYR Sports Inc.)
+                                <span class="font-bold text-purple-600 dark:text-purple-400">BDO Account:</span> NOT AVAILABLE
                             </div>
                         @else
                             <div class="flex items-center gap-2">
