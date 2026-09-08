@@ -686,8 +686,9 @@ new class extends Component {
                                                         dark:from-emerald-950 
                                                         dark:via-slate-900 
                                                         dark:to-lime-950 
-                                                        dark:border-b 
-                                                        dark:border-dark-900
+                                                        border
+                                                        dark:border-lime-700
+                                                        border-lime-300
                                                         py-2
                                                         px-4 
                                                         tracking-wide shadow-md transition-colors duration-200">
