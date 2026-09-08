@@ -668,9 +668,31 @@ new class extends Component {
 
                                         {{-- 5. CONFIRMED / BOOKED --}}
                                         @elseif ($cell['state'] === 'booked')
-                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-slate-300 dark:bg-slate-800 border border-slate-500 dark:border-lime-800 p-2 sm:p-2.5 flex flex-col justify-between text-left opacity-80">
+                                            <div class="w-full 
+                                                        h-14 sm:h-16 
+                                                        rounded-xl 
+                                                        p-3 
+                                                        sm:p-2.5 
+                                                        flex 
+                                                        flex-col 
+                                                        justify-between 
+                                                        text-left 
+                                                        opacity-80 
+                                                        bg-linear-to-r 
+                                                        from-lime-100 
+                                                        via-emerald-100 
+                                                        to-lime-200
+                                                        text-slate-950 
+                                                        dark:from-emerald-950 
+                                                        dark:via-slate-900 
+                                                        dark:to-lime-950 
+                                                        dark:border-b 
+                                                        dark:border-dark-900
+                                                        py-2
+                                                        px-4 
+                                                        tracking-wide shadow-md transition-colors duration-200">
                                                 <div class="flex items-center justify-center content-center text-center h-full">
-                                                    <span class="text-[9px] sm:text-[15px] font-semibold uppercase tracking-wider dark:text-slate-100 text-slate-900 flex items-center gap-1">
+                                                    <span class="text-[9px] sm:text-[12px] font-semibold uppercase tracking-wider dark:text-slate-100 text-dark-900 flex items-center gap-1">
                                                         🔒 Booked
                                                     </span>
                                                 </div>
