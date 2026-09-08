@@ -198,6 +198,24 @@ class BookingService
                         continue;
                     }
 
+                    if ($matchedOverride->isTournament()) {
+                        $cells[$slotKey][$courtId] = [
+                            'state'            => 'tournament',
+                            'state_label'      => 'Tournament',
+                            'override_id'      => $matchedOverride->id,
+                            'title'            => $matchedOverride->title ?? 'Tournament / Event',
+                            'reason'           => $matchedOverride->reason,
+                            'fee_per_person'   => $matchedOverride->fee_per_person ?? 150.00,
+                            'max_participants' => $matchedOverride->max_participants,
+                            'start_time'       => $matchedOverride->start_time,
+                            'end_time'         => $matchedOverride->end_time,
+                            'court_name'       => $court->name,
+                            'is_clickable'     => false,
+                            'can_view_details' => true,
+                        ];
+                        continue;
+                    }
+
                     // Maintenance, Blocked, Private Event, Unavailable
                     $cells[$slotKey][$courtId] = [
                         'state'            => 'blocked',

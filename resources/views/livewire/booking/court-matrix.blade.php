@@ -158,7 +158,8 @@ new class extends Component {
             'type'       => $override->type,
             'title'      => $override->title ?? match ($override->type) {
                 'maintenance'   => 'Court Maintenance',
-                'private_event' => 'Private Tournament / Event',
+                'private_event' => 'Private Event',
+                'tournament' => 'Tournament',
                 default         => 'Unavailable / Blocked',
             },
             'reason'     => $override->reason ?? 'This slot is reserved or unavailable for public booking.',
@@ -532,7 +533,7 @@ new class extends Component {
                                 $slotKey = $slot['key'];
                                 $isEveningPeak = ($slot['hour'] >= 18 && $slot['hour'] < 22);
                             @endphp
-                            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-850/40 transition">
+                            <tr class=" dark:hover:bg-slate-850/40 transition">
                                 <!-- TIME LABEL CELL (Sticky Left) -->
                                 <td class="sticky left-0 z-10 bg-slate-50/95 dark:bg-slate-950/95 p-2 sm:p-3.5 border-r border-slate-200 dark:border-slate-800 align-middle">
                                     <div class="flex flex-col">
@@ -629,6 +630,26 @@ new class extends Component {
                                                         <span class="text-[9px] text-amber-700 dark:text-amber-400 underline font-medium ml-1 flex-shrink-0">Info</span>
                                                     </div>
                                                 </button>
+                                        {{-- TOURNAMENT ADDEDD --}}
+                                        @elseif ($cell['state'] === 'tournament')
+                                            <button
+                                                    type="button"
+                                                    wire:click="viewOpenPlayDetails({{ $cell['override_id'] }})"
+                                                    class="w-full h-14 sm:h-16 rounded-xl bg-lime-50 hover:bg-lime-100/90 border border-lime-300 hover:border-lime-500 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 dark:border-amber-500/30 dark:hover:border-amber-400 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group shadow-2xs cursor-pointer"
+                                                >
+                                                    <div class="flex items-center justify-between">
+                                                        <span class="inline-flex items-center gap-1 text-[6px] sm:text-[10px] font-black uppercase tracking-wider text-slate-800 dark:text-amber-300 px-1.5 py-0.5 rounded">
+                                                            ⚡ TOURNAMENT
+                                                        </span>
+                                                        <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 dark:text-lime-400">
+                                                            ₱{{ number_format((float)$cell['fee_per_person'], 0) }}
+                                                        </span>
+                                                    </div>
+                                                    <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-dark-900 dark:text-amber-200/90 truncate">
+                                                        <span class="truncate font-semibold">{{ $cell['title'] }}</span>
+                                                        <span class="text-[9px] text-dark-700 dark:text-amber-400 underline font-medium ml-1 flex-shrink-0">Info</span>
+                                                    </div>
+                                                </button>
 
                                         {{-- 4. AWAITING / PENDING PAYMENT --}}
                                         @elseif ($cell['state'] === 'pending')
@@ -647,9 +668,9 @@ new class extends Component {
 
                                         {{-- 5. CONFIRMED / BOOKED --}}
                                         @elseif ($cell['state'] === 'booked')
-                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-slate-300 dark:bg-slate-800 border border-slate-500 dark:border-slate-800 p-2 sm:p-2.5 flex flex-col justify-between text-left opacity-80">
-                                                <div class="flex items-center justify-center">
-                                                    <span class="text-[9px] sm:text-[15px] font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1">
+                                            <div class="w-full h-14 sm:h-16 rounded-xl bg-slate-300 dark:bg-slate-800 border border-slate-500 dark:border-lime-800 p-2 sm:p-2.5 flex flex-col justify-between text-left opacity-80">
+                                                <div class="flex items-center justify-center content-center text-center h-full">
+                                                    <span class="text-[9px] sm:text-[15px] font-semibold uppercase tracking-wider dark:text-slate-100 text-slate-900 flex items-center gap-1">
                                                         🔒 Booked
                                                     </span>
                                                 </div>
@@ -663,10 +684,10 @@ new class extends Component {
                                             <button
                                                     type="button"
                                                     wire:click="viewBlockedDetails({{ $cell['override_id'] }})"
-                                                    class="w-full h-14 sm:h-16 rounded-xl bg-purple-100 hover:bg-purple-200/80 border border-purple-300 hover:border-red-300 dark:bg-purple-950/20 dark:border-purple-900/30 dark:hover:border-purple-800/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer"
+                                                    class="w-full h-14 sm:h-16 rounded-xl bg-lime-100 hover:bg-lime-200/80 border border-lime-300 hover:border-lime-300 dark:hover:bg-lime-900 dark:bg-lime-950/20 dark:border-lime-700 dark:hover:border-lime-800/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer"
                                                 >
                                                     <div class="flex items-center justify-between">
-                                                        <span class=" text-[9px] sm:text-[10px] font-bold text-dark-700 dark:text-gray-400/90 flex items-center gap-1">
+                                                        <span class=" text-[15px] sm:text-[10px] font-bold text-dark-700 dark:text-gray-400/90 flex items-center gap-1 ">
                                                             🛠️ {{ $cell['state_label'] }}
                                                         </span>
                                                         <span class="text-[9px] text-dark-700 dark:text-dark-400 underline font-medium">Details</span>
@@ -873,7 +894,7 @@ new class extends Component {
                     </div>
 
                     <!-- PAYMENT INFO PREVIEW -->
-                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
+                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slat Model monaca traditional numbers and expenses.e-800/80 text-xs text-slate-600 dark:text-slate-400">
                         @if ($paymentMethod === 'gcash')
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09364911315 (JE**A G.)
@@ -1065,7 +1086,7 @@ new class extends Component {
                 </div>
 
                 <div class="inline-block px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 mb-2">
-                    Open Play Rally Event
+                    Open Play / Tournament Event
                 </div>
                 <h3 class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
                     {{ $activeOpenPlay['title'] }}
@@ -1111,7 +1132,7 @@ new class extends Component {
     <!-- MAINTENANCE / BLOCKED DETAILS MODAL -->
     @if ($showBlockedModal && $activeBlocked)
         <div class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-            <div class="bg-white dark:bg-slate-900 border border-red-500/40 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-8 shadow-2xl text-slate-900 dark:text-white relative animate-in zoom-in-95 transition-colors duration-200 max-h-[92vh] overflow-y-auto">
+            <div class="bg-white dark:bg-slate-900 border border-lime-500/40 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-8 shadow-2xl text-slate-900 dark:text-white relative animate-in zoom-in-95 transition-colors duration-200 max-h-[92vh] overflow-y-auto">
                 <button
                     type="button"
                     wire:click="$set('showBlockedModal', false)"
@@ -1120,7 +1141,7 @@ new class extends Component {
                     ✕
                 </button>
 
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/40 flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-lime-500/20 text-lime-600 dark:text-lime-400 border border-lime-500/40 flex items-center justify-center text-xl sm:text-2xl mb-3 sm:mb-4">
                     🛠️
                 </div>
 

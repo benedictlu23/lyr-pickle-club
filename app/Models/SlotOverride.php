@@ -42,6 +42,10 @@ class SlotOverride extends Model
     {
         return $this->type === 'open_play';
     }
+    public function isTournament(): bool
+    {
+        return $this->type === 'tournament';
+    }
 
     public function isMaintenance(): bool
     {
