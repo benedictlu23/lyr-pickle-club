@@ -638,7 +638,7 @@ new class extends Component {
                                                     class="w-full h-14 sm:h-16 rounded-xl bg-lime-50 hover:bg-lime-100/90 border border-lime-300 hover:border-lime-500 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 dark:border-amber-500/30 dark:hover:border-amber-400 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group shadow-2xs cursor-pointer"
                                                 >
                                                     <div class="flex items-center justify-between">
-                                                        <span class="inline-flex items-center gap-1 text-[6px] sm:text-[10px] font-black uppercase tracking-wider text-slate-800 dark:text-amber-300 px-1.5 py-0.5 rounded">
+                                                        <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-800 dark:text-amber-300 px-1.5 py-0.5 rounded">
                                                             ⚡ TOURNAMENT
                                                         </span>
                                                         <span class="text-[9px] sm:text-[10px] font-bold text-emerald-700 dark:text-lime-400">
@@ -687,7 +687,7 @@ new class extends Component {
                                                     class="w-full h-14 sm:h-16 rounded-xl bg-lime-100 hover:bg-lime-200/80 border border-lime-300 hover:border-lime-300 dark:hover:bg-lime-900 dark:bg-lime-950/20 dark:border-lime-700 dark:hover:border-lime-800/60 p-2 sm:p-2.5 flex flex-col justify-between text-left transition group cursor-pointer"
                                                 >
                                                     <div class="flex items-center justify-between">
-                                                        <span class=" text-[15px] sm:text-[10px] font-bold text-dark-700 dark:text-gray-400/90 flex items-center gap-1 ">
+                                                        <span class=" text-[12px] sm:text-[10px] md:text-[15px] font-bold text-dark-700 dark:text-gray-400/90 flex items-center gap-1 ">
                                                             🛠️ {{ $cell['state_label'] }}
                                                         </span>
                                                         <span class="text-[9px] text-dark-700 dark:text-dark-400 underline font-medium">Details</span>
