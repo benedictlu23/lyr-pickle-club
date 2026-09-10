@@ -385,11 +385,11 @@ class BookingService
                 $booking->slots()->create($pSlot);
             }
 
-            $users = User::all();
+            $users = User::whereIn('role', ['admin', 'court_manager'])->get();
             if ($users->isNotEmpty()) {
                 Notification::send($users, new GeneralNotification(
-                    "New Pending Payment - Voucher {$booking->reference_code}",
-                    "Customer {$booking->customer_name} placed booking voucher {$booking->reference_code} awaiting payment approval.",
+                    "New Pending Payment",
+                    "Customer {$booking->customer_name} placed a reservation, awaiting payment approval.",
                     config('custom.hhrl'),
                     'pending_payment',
                     $booking->id,
@@ -480,7 +480,7 @@ class BookingService
             default     => "Booking voucher {$booking->reference_code} status updated to {$status}.",
         };
 
-        $users = User::all();
+        $users = User::whereIn('role', ['admin', 'court_manager'])->get();
         if ($users->isNotEmpty()) {
             Notification::send($users, new GeneralNotification(
                 $notificationTitle,
