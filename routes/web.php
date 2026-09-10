@@ -16,12 +16,12 @@ Route::get('/api/bookings/{referenceCode}/proof-of-payment', function (string $r
     if (!$booking->proof_of_payment_path) {
         abort(404, 'No proof of payment uploaded for this booking.');
     }
-    
+
     $path = storage_path('app/public/' . $booking->proof_of_payment_path);
     if (!file_exists($path)) {
         abort(404, 'Image file not found.');
     }
-    
+
     return response()->file($path);
 });
 
@@ -41,6 +41,8 @@ Route::middleware(['auth'])->group(function () {
     // Customer Portal
     Volt::route('/customer/dashboard', 'customer.dashboard')->name('customer.dashboard');
     Volt::route('/customer/profile', 'customer.profile')->name('customer.profile');
+
+    Route::redirect('/pickle/dashboard', 'https://hhrl.lyr.com.ph')->name('admin.dashboard');
 
     // Admin & Court Manager Routes
     Volt::route('/dashboard', 'admin.dashboard')->name('dashboard');

@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Events\PickleBooking;
 use App\Models\Booking;
 use App\Models\BookingSlot;
 use App\Models\Court;
 use App\Models\OperatingHour;
 use App\Models\PricingRule;
 use App\Models\SlotOverride;
+use App\Models\User;
+use App\Notifications\GeneralNotification;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class BookingService
@@ -198,24 +202,6 @@ class BookingService
                         continue;
                     }
 
-                    if ($matchedOverride->isTournament()) {
-                        $cells[$slotKey][$courtId] = [
-                            'state'            => 'tournament',
-                            'state_label'      => 'Tournament',
-                            'override_id'      => $matchedOverride->id,
-                            'title'            => $matchedOverride->title ?? 'Tournament / Event',
-                            'reason'           => $matchedOverride->reason,
-                            'fee_per_person'   => $matchedOverride->fee_per_person ?? 150.00,
-                            'max_participants' => $matchedOverride->max_participants,
-                            'start_time'       => $matchedOverride->start_time,
-                            'end_time'         => $matchedOverride->end_time,
-                            'court_name'       => $court->name,
-                            'is_clickable'     => false,
-                            'can_view_details' => true,
-                        ];
-                        continue;
-                    }
-
                     // Maintenance, Blocked, Private Event, Unavailable
                     $cells[$slotKey][$courtId] = [
                         'state'            => 'blocked',
@@ -381,7 +367,6 @@ class BookingService
             $discountOrSurcharge = $totalAmount - $subtotalAmount;
 
             $booking = Booking::create([
-                'user_id'               => $customerData['user_id'] ?? auth()->id() ?? null,
                 'reference_code'        => Booking::generateReferenceCode(),
                 'customer_name'         => mb_trim($customerData['customer_name']),
                 'customer_email'        => mb_trim($customerData['customer_email']),
@@ -399,6 +384,20 @@ class BookingService
             foreach ($preparedSlots as $pSlot) {
                 $booking->slots()->create($pSlot);
             }
+
+            $users = User::all();
+            if ($users->isNotEmpty()) {
+                Notification::send($users, new GeneralNotification(
+                    "New Pending Payment - Voucher {$booking->reference_code}",
+                    "Customer {$booking->customer_name} placed booking voucher {$booking->reference_code} awaiting payment approval.",
+                    config('custom.hhrl'),
+                    'pending_payment',
+                    $booking->id,
+                    $booking->reference_code
+                ));
+            }
+
+            PickleBooking::dispatch($booking);
 
             return $booking->load(['slots.court']);
         });
@@ -462,6 +461,38 @@ class BookingService
             'payment_status' => $paymentStatus,
             'admin_notes'    => $adminNotes ?? $booking->admin_notes,
         ]);
+
+        $notificationTitle = match ($status) {
+            'confirmed' => "Payment Approved - Voucher {$booking->reference_code}",
+            'cancelled' => "Declined - Voucher {$booking->reference_code}",
+            default     => "Court Updated - Voucher {$booking->reference_code}",
+        };
+
+        $notificationType = match ($status) {
+            'confirmed' => 'payment_approved',
+            'cancelled' => 'cancellation_requested',
+            default     => 'court_updated',
+        };
+
+        $notificationMessage = match ($status) {
+            'confirmed' => "Booking voucher {$booking->reference_code} has been approved and marked as paid.",
+            'cancelled' => "Booking voucher {$booking->reference_code} has been cancelled/declined.",
+            default     => "Booking voucher {$booking->reference_code} status updated to {$status}.",
+        };
+
+        $users = User::all();
+        if ($users->isNotEmpty()) {
+            Notification::send($users, new GeneralNotification(
+                $notificationTitle,
+                $notificationMessage,
+                config('custom.hhrl'),
+                $notificationType,
+                $booking->id,
+                $booking->reference_code
+            ));
+        }
+
+        PickleBooking::dispatch($booking);
 
         return $booking;
     }
