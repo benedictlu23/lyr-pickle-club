@@ -385,19 +385,19 @@ class BookingService
                 $booking->slots()->create($pSlot);
             }
 
-            // $users = User::whereIn('role', ['admin', 'court_manager'])->get();
-            // if ($users->isNotEmpty()) {
-            //     Notification::send($users, new GeneralNotification(
-            //         "New Pending Payment",
-            //         "Customer {$booking->customer_name} placed a reservation, awaiting payment approval.",
-            //         config('custom.hhrl'),
-            //         'pending_payment',
-            //         $booking->id,
-            //         $booking->reference_code
-            //     ));
-            // }
+            $users = User::whereIn('role', ['admin', 'court_manager'])->get();
+            if ($users->isNotEmpty()) {
+                Notification::send($users, new GeneralNotification(
+                    "New Pending Payment",
+                    "Customer {$booking->customer_name} placed a reservation, awaiting payment approval.",
+                    config('custom.hhrl'),
+                    'pending_payment',
+                    $booking->id,
+                    $booking->reference_code
+                ));
+            }
 
-            // PickleBooking::dispatch($booking);
+            PickleBooking::dispatch($booking);
 
             return $booking->load(['slots.court']);
         });
