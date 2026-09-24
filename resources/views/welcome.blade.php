@@ -147,39 +147,39 @@
             </div>
         </header>
 
-        <!-- HERO INTRO STRIP -->
+        <!-- HERO INTRO STRIP & DYNAMIC CAROUSEL -->
         <section class="relative pt-4 sm:pt-8 pb-2 sm:pb-4 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
-                <div class="w-full">
-                    <div class="-z-40">
-                        <img src="{{ asset('/assets/images/carousel/1.png') }}" alt="">
-                    </div>
-                    {{-- <div class="z-40">
-                        <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold mb-2 sm:mb-3">
-                            <span class="w-2 h-2 rounded-full bg-lime-500 dark:bg-lime-400 animate-pulse"></span>
-                            Open Daily: <strong>6:00 AM – 12:00 AM Midnight</strong>
-                        </div>
-                        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-slate-900 dark:text-white leading-tight">
-                            Book Your Pickleball Court
-                        </h1>
-                        <p class="text-xs sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 sm:mt-2 max-w-2xl">
-                            Experience Tagum’s premium tournament-grade acrylic courts. Pick your date, select your preferred time slots, and complete your reservation instantly.
-                        </p>
-                    </div> --}}
-                </div>
+            @php
+                $slides = \App\Models\CarouselSlide::active()->get();
+                $carouselImages = $slides->isNotEmpty()
+                    ? $slides->map(fn($s) => [
+                        'src'         => $s->image_url,
+                        'alt'         => $s->title ?? 'LYR Pickleball Club',
+                        'title'       => $s->title,
+                        'description' => $s->description,
+                    ])->toArray()
+                    : [
+                        [
+                            'src'         => asset('/assets/images/carousel/1.png'),
+                            'alt'         => 'Agro Inland Resort Pickleball Club',
+                            'title'       => '',
+                            'description' => '',
+                        ]
+                    ];
+            @endphp
 
-                <!-- KEY SPECS PILLS -->
-                {{-- <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
-                    <span class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-xs font-medium">
-                        ⚡ 4 Tournament Courts
-                    </span>
-                    <span class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-xs font-medium">
-                        ❄️ Air-Conditioned VIP
-                    </span>
-                    <span class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 shadow-xs font-medium">
-                        💡 LED Stadium Lights
-                    </span>
-                </div> --}}
+            <div class="w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-emerald-900/40 dark:border-emerald-800/40 shadow-xl bg-slate-900">
+                <x-carousel
+                    :images="$carouselImages"
+                    autoplay
+                    clickable
+                    navigable
+                    caption="overlay"
+                    interval="5"
+                    stop-on-hover
+                    :round="false"
+                    wrapper="w-full aspect-[21/9] sm:aspect-[3/1] min-h-[180px] max-h-[480px] content-start"
+                />
             </div>
         </section>
 
