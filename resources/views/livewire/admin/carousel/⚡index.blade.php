@@ -288,7 +288,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="w-full overflow-hidden rounded-xl sm:rounded-2xl border border-emerald-900/40 dark:border-emerald-800/40 shadow-md bg-slate-900">
-            <x-ts-carousel
+            <x-carousel
                 :images="$carouselImages"
                 autoplay
                 clickable

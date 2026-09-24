@@ -102,6 +102,7 @@
                 <x-side-bar.item text="Hours & Overrides" icon="clock" :route="route('admin.operating-hours')" />
                 <x-side-bar.item text="Pricing Engine" icon="currency-dollar" :route="route('admin.pricing-rules')" />
                 <x-side-bar.item text="Bookings" icon="calendar" :route="route('admin.bookings')" />
+                <x-side-bar.item text="Hero Carousel" icon="photo" :route="route('admin.carousel')" />
                 <x-side-bar.item text="Users" icon="users" :route="route('users.index')" />
                 <x-side-bar.item text="Public Booking Grid" icon="arrow-uturn-left" :route="route('welcome')" />
             </x-side-bar>
