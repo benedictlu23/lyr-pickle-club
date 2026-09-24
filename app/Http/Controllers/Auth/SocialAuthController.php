@@ -93,6 +93,12 @@ class SocialAuthController
 
         Auth::login($user, remember: true);
 
+        // If user does not have a registered phone number yet, redirect to register phone
+        if (empty($user->phone_number)) {
+            return redirect()->route('auth.phone.register')
+                ->with('status', 'Please register your mobile phone number to complete your profile and autofill future court bookings.');
+        }
+
         return redirect()->intended(
             $user->isCustomer() ? route('customer.dashboard') : route('dashboard')
         );

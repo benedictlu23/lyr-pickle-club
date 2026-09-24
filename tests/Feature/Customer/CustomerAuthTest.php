@@ -102,7 +102,7 @@ it('resets password via SMS OTP', function () {
     expect(Hash::check('NewSecurePassword123!', $user->password))->toBeTrue();
 });
 
-it('handles Google OAuth callback and creates new customer user', function () {
+it('handles Google OAuth callback and creates new customer user and redirects to register phone if missing', function () {
     $socialUser = Mockery::mock(SocialiteUser::class);
     $socialUser->shouldReceive('getId')->andReturn('google-unique-id-12345');
     $socialUser->shouldReceive('getEmail')->andReturn('googleplayer@example.com');
@@ -115,7 +115,7 @@ it('handles Google OAuth callback and creates new customer user', function () {
     Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
     $response = $this->get(route('auth.social.callback', 'google'));
-    $response->assertRedirect(route('customer.dashboard'));
+    $response->assertRedirect(route('auth.phone.register'));
 
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
@@ -123,6 +123,31 @@ it('handles Google OAuth callback and creates new customer user', function () {
         'google_id' => 'google-unique-id-12345',
         'role'      => 'customer',
     ]);
+});
+
+it('handles Google OAuth callback and redirects to dashboard if phone number is already registered', function () {
+    $user = User::factory()->create([
+        'email'        => 'existinggoogle@example.com',
+        'google_id'    => 'google-unique-id-99999',
+        'phone_number' => '09171234567',
+        'role'         => 'customer',
+    ]);
+
+    $socialUser = Mockery::mock(SocialiteUser::class);
+    $socialUser->shouldReceive('getId')->andReturn('google-unique-id-99999');
+    $socialUser->shouldReceive('getEmail')->andReturn('existinggoogle@example.com');
+    $socialUser->shouldReceive('getName')->andReturn('Existing Google Player');
+    $socialUser->shouldReceive('getNickname')->andReturn('EGPlayer');
+
+    $provider = Mockery::mock('Laravel\Socialite\Two\GoogleProvider');
+    $provider->shouldReceive('user')->andReturn($socialUser);
+
+    Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+    $response = $this->get(route('auth.social.callback', 'google'));
+    $response->assertRedirect(route('customer.dashboard'));
+
+    $this->assertAuthenticatedAs($user);
 });
 
 it('handles Facebook OAuth callback and links existing user by email', function () {

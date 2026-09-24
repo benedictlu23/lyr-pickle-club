@@ -56,11 +56,10 @@ new #[Layout('layouts.customer')] #[Title('Profile & Settings')] class extends C
             'email' => $this->email,
         ];
 
-        // If phone changed, reset verification
+        // Clean phone number and update
         $cleanPhone = $this->phone_number ? preg_replace('/[^0-9+]/', '', $this->phone_number) : null;
         if ($cleanPhone !== $user->phone_number) {
             $updates['phone_number'] = $cleanPhone;
-            $updates['phone_verified_at'] = null;
         }
 
         // Handle Avatar upload
@@ -285,19 +284,7 @@ new #[Layout('layouts.customer')] #[Title('Profile & Settings')] class extends C
                         Mobile Phone Number
                     </label>
 
-                    @if (auth()->user()->hasVerifiedPhone())
-                        <span class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                            ✓ Verified Phone
-                        </span>
-                    @elseif (! empty($phone_number))
-                        <button
-                            type="button"
-                            wire:click="openPhoneVerification"
-                            class="text-[11px] font-bold text-amber-500 hover:text-amber-400 underline cursor-pointer"
-                        >
-                            Verify via SMS OTP →
-                        </button>
-                    @endif
+                   
                 </div>
 
                 <input
@@ -395,7 +382,7 @@ new #[Layout('layouts.customer')] #[Title('Profile & Settings')] class extends C
                 <span>🔒 Connected Accounts</span>
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-                You signed in using a connected social account (Google or Facebook). Password changes are managed by your provider.
+                You signed in using a connected social account (Google). Password changes are managed by your provider.
             </p>
         </div>
     @endif

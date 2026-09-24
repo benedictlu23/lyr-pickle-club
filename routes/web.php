@@ -29,6 +29,7 @@ Route::get('/api/bookings/{referenceCode}/proof-of-payment', function (string $r
 Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Auth\SocialAuthController::class, 'redirect'])->name('auth.social.redirect');
 Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Auth\SocialAuthController::class, 'callback'])->name('auth.social.callback');
 Volt::route('/auth/phone', 'auth.phone-login')->name('auth.phone');
+Volt::route('/auth/phone/register', 'auth.phone-register')->name('auth.phone.register');
 Volt::route('/auth/phone/reset', 'auth.phone-password-reset')->name('auth.phone.reset');
 Route::post('/logout', function (\Illuminate\Http\Request $request) {
     \Illuminate\Support\Facades\Auth::logout();

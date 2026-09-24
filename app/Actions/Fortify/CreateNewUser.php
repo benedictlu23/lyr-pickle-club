@@ -24,13 +24,17 @@ class CreateNewUser implements CreatesNewUsers
                 'max:255',
                 Rule::unique(User::class),
             ],
-            'password' => ['required', 'string', Password::default(), 'confirmed'],
+            'phone_number' => ['nullable', 'string', 'max:20', Rule::unique(User::class)],
+            'password'     => ['required', 'string', Password::default(), 'confirmed'],
         ])->validate();
 
+        $phone = ! empty($input['phone_number']) ? preg_replace('/[^0-9+]/', '', (string)$input['phone_number']) : null;
+
         return User::create([
-            'name'     => $input['name'],
-            'email'    => $input['email'],
-            'password' => Hash::make($input['password']),
+            'name'         => $input['name'],
+            'email'        => $input['email'],
+            'phone_number' => $phone,
+            'password'     => Hash::make($input['password']),
         ]);
     }
 }
