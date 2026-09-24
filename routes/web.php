@@ -50,7 +50,24 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('/admin/operating-hours', 'admin.operating-hours.index')->name('admin.operating-hours');
     Volt::route('/admin/pricing-rules', 'admin.pricing-rules.index')->name('admin.pricing-rules');
     Volt::route('/admin/bookings', 'admin.bookings.index')->name('admin.bookings');
-
+    Volt::route('/admin/carousel', 'admin.carousel.index')->name('admin.carousel');
+Route::get('/carousel/image/{slide}', function (int $slide) {
+    $slide = \App\Models\CarouselSlide::findOrFail($slide);
+    // If the image_path is already an external URL, redirect directly
+    if (str_starts_with($slide->image_path, 'http://') || str_starts_with($slide->image_path, 'https://')) {
+        return redirect($slide->image_path);
+    }
+    // If the image_path points to a public asset, redirect to that asset
+    if (str_starts_with($slide->image_path, 'assets/') || str_starts_with($slide->image_path, '/assets/')) {
+        return redirect('/' . ltrim($slide->image_path, '/'));
+    }
+    // Otherwise treat it as a storage path
+    $path = storage_path('app/public/' . $slide->image_path);
+    if (!file_exists($path)) {
+        abort(404, 'Image not found');
+    }
+    return response()->file($path);
+})->name('carousel.image');
     Volt::route('/users', 'users.index')->name('users.index');
     Volt::route('/user/profile', 'user.profile')->name('user.profile');
 });
