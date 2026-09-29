@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Events\PickleBooking;
+use Carbon\Carbon;
+use App\Models\User;
+use App\Models\Court;
 use App\Models\Booking;
 use App\Models\BookingSlot;
-use App\Models\Court;
-use App\Models\OperatingHour;
 use App\Models\PricingRule;
 use App\Models\SlotOverride;
-use App\Models\User;
-use App\Notifications\GeneralNotification;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Collection;
+use App\Events\PickleBooking;
+use App\Models\OperatingHour;
+use InvalidArgumentException;
 use Illuminate\Support\Facades\DB;
+use App\Notifications\GeneralNotification;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
@@ -26,7 +27,7 @@ class BookingService
      */
     public function getOperatingHoursForDate(Carbon $date): OperatingHour
     {
-        $dayOfWeek = strtolower($date->format('l'));
+        $dayOfWeek = mb_strtolower($date->format('l'));
 
         /** @var OperatingHour|null $hours */
         $hours = OperatingHour::where('day_of_week', $dayOfWeek)->first();
@@ -51,8 +52,8 @@ class BookingService
     {
         $slots = [];
 
-        $startHour = (int) substr($openingTime, 0, 2);
-        $closingHour = (int) substr($closingTime, 0, 2);
+        $startHour   = (int) mb_substr($openingTime, 0, 2);
+        $closingHour = (int) mb_substr($closingTime, 0, 2);
 
         // Normalize closing at 24:00 to 00:00 or 24
         if (str_starts_with($closingTime, '24')) {
@@ -66,17 +67,17 @@ class BookingService
 
         for ($hour = $startHour; $hour < $closingHour; $hour++) {
             $actualStartHour = $hour % 24;
-            $actualNextHour = ($hour + 1) % 24;
+            $actualNextHour  = ($hour + 1) % 24;
 
             $slotStart = sprintf('%02d:00:00', $actualStartHour);
-            $slotEnd = sprintf('%02d:00:00', $actualNextHour);
+            $slotEnd   = sprintf('%02d:00:00', $actualNextHour);
 
             $carbonStart = Carbon::createFromTime($actualStartHour, 0, 0);
-            $carbonEnd = Carbon::createFromTime($actualNextHour, 0, 0);
+            $carbonEnd   = Carbon::createFromTime($actualNextHour, 0, 0);
 
             $startLabel = $carbonStart->format('g:i A');
-            $endLabel = $carbonEnd->format('g:i A');
-            $isNextDay = $hour >= 24;
+            $endLabel   = $carbonEnd->format('g:i A');
+            $isNextDay  = $hour >= 24;
 
             $slots[] = [
                 'key'         => sprintf('%02d:00', $actualStartHour),
@@ -99,38 +100,39 @@ class BookingService
     public function calculateSlotPrice(Court $court, Carbon $date, string $startTime, string $endTime): array
     {
         $baseRate = (float) $court->hourly_rate;
-        $rules = PricingRule::active()->get();
+        $rules    = PricingRule::active()->get();
 
         $appliedRule = null;
-        $finalPrice = $baseRate;
-        $isPeak = false;
-        $adjustment = 0.0;
+        $finalPrice  = $baseRate;
+        $isPeak      = false;
+        $adjustment  = 0.0;
 
         foreach ($rules as $rule) {
             if ($rule->appliesTo($date, $startTime, $endTime)) {
                 $appliedRule = $rule;
-                $isPeak = true;
+                $isPeak      = true;
 
                 if ($rule->type === 'multiplier') {
                     $multiplier = (float) $rule->rate_adjustment;
                     $finalPrice = round($baseRate * $multiplier, 2);
                     $adjustment = $finalPrice - $baseRate;
                 } else {
-                    $flat = (float) $rule->rate_adjustment;
+                    $flat       = (float) $rule->rate_adjustment;
                     $finalPrice = round($baseRate + $flat, 2);
                     $adjustment = $flat;
                 }
+
                 break;
             }
         }
 
         return [
-            'base_rate'   => $baseRate,
-            'price'       => $finalPrice,
-            'is_peak'     => $isPeak,
-            'rule_name'   => $appliedRule?->name,
-            'rule_type'   => $appliedRule?->type,
-            'adjustment'  => $adjustment,
+            'base_rate'  => $baseRate,
+            'price'      => $finalPrice,
+            'is_peak'    => $isPeak,
+            'rule_name'  => $appliedRule?->name,
+            'rule_type'  => $appliedRule?->type,
+            'adjustment' => $adjustment,
         ];
     }
 
@@ -139,7 +141,7 @@ class BookingService
      */
     public function getMatrixSchedule(Carbon $date): array
     {
-        $dateString = $date->format('Y-m-d');
+        $dateString     = $date->format('Y-m-d');
         $operatingHours = $this->getOperatingHoursForDate($date);
 
         if ($operatingHours->is_closed) {
@@ -154,7 +156,7 @@ class BookingService
             ];
         }
 
-        $courts = Court::active()->ordered()->get();
+        $courts    = Court::active()->ordered()->get();
         $timeSlots = $this->generateTimeSlots($operatingHours->opening_time, $operatingHours->closing_time);
 
         // Fetch overrides for this date
@@ -168,11 +170,11 @@ class BookingService
             })
             ->get();
 
-        $cells = [];
+        $cells          = [];
         $totalAvailable = 0;
 
         foreach ($timeSlots as $slot) {
-            $slotKey = $slot['key'];
+            $slotKey         = $slot['key'];
             $cells[$slotKey] = [];
 
             foreach ($courts as $court) {
@@ -199,14 +201,15 @@ class BookingService
                             'is_clickable'     => false,
                             'can_view_details' => true,
                         ];
+
                         continue;
                     }
 
                     // Maintenance, Blocked, Private Event, Unavailable
                     $cells[$slotKey][$courtId] = [
-                        'state'            => 'blocked',
-                        'type'             => $matchedOverride->type,
-                        'state_label'      => match ($matchedOverride->type) {
+                        'state'       => 'blocked',
+                        'type'        => $matchedOverride->type,
+                        'state_label' => match ($matchedOverride->type) {
                             'maintenance'   => 'Maintenance',
                             'private_event' => 'Private Event',
                             default         => 'Blocked',
@@ -217,18 +220,20 @@ class BookingService
                         'is_clickable'     => false,
                         'can_view_details' => true,
                     ];
+
                     continue;
                 }
 
                 // 2. Check for active booking slots
                 $matchedBookingSlot = $bookingSlots->first(function (BookingSlot $bs) use ($courtId, $slot) {
-                    $bStart = substr($bs->start_time, 0, 5);
-                    $sStart = substr($slot['start_time'], 0, 5);
+                    $bStart = mb_substr($bs->start_time, 0, 5);
+                    $sStart = mb_substr($slot['start_time'], 0, 5);
+
                     return (int) $bs->court_id === (int) $courtId && $bStart === $sStart;
                 });
 
                 if ($matchedBookingSlot && $matchedBookingSlot->booking) {
-                    $booking = $matchedBookingSlot->booking;
+                    $booking   = $matchedBookingSlot->booking;
                     $isPending = $booking->isPending();
 
                     $cells[$slotKey][$courtId] = [
@@ -240,6 +245,7 @@ class BookingService
                         'is_clickable'     => false,
                         'can_view_details' => false,
                     ];
+
                     continue;
                 }
 
@@ -281,8 +287,9 @@ class BookingService
     /**
      * Atomic, concurrency-safe checkout and booking creation.
      *
-     * @param array{customer_name: string, customer_email: string, customer_phone: string, payment_method?: string, notes?: string} $customerData
-     * @param array<array{court_id: int, date: string, start_time: string, end_time: string}> $selectedSlots
+     * @param  array{customer_name: string, customer_email: string, customer_phone: string, payment_method?: string, notes?: string}  $customerData
+     * @param  array<array{court_id: int, date: string, start_time: string, end_time: string}>  $selectedSlots
+     *
      * @throws ValidationException
      */
     public function createBooking(array $customerData, array $selectedSlots): Booking
@@ -294,20 +301,21 @@ class BookingService
         }
 
         return DB::transaction(function () use ($customerData, $selectedSlots) {
-            $totalAmount = 0.0;
+            $totalAmount    = 0.0;
             $subtotalAmount = 0.0;
-            $preparedSlots = [];
+            $preparedSlots  = [];
 
             foreach ($selectedSlots as $slot) {
-                $courtId = (int) $slot['court_id'];
-                $dateStr = (string) $slot['date'];
+                $courtId   = (int) $slot['court_id'];
+                $dateStr   = (string) $slot['date'];
                 $startTime = (string) $slot['start_time'];
-                $endTime = (string) $slot['end_time'];
+                $endTime   = (string) $slot['end_time'];
 
                 $court = Court::find($courtId);
+
                 if (! $court || ! $court->is_active) {
                     throw ValidationException::withMessages([
-                        'slots' => "The selected court is no longer active.",
+                        'slots' => 'The selected court is no longer active.',
                     ]);
                 }
 
@@ -349,7 +357,7 @@ class BookingService
                 // Dynamic pricing
                 $priceInfo = $this->calculateSlotPrice($court, $slotDate, $startTime, $endTime);
                 $slotPrice = (float) $priceInfo['price'];
-                $baseRate = (float) $priceInfo['base_rate'];
+                $baseRate  = (float) $priceInfo['base_rate'];
 
                 $subtotalAmount += $baseRate;
                 $totalAmount += $slotPrice;
@@ -386,9 +394,10 @@ class BookingService
             }
 
             $users = User::whereIn('role', ['admin', 'court_manager'])->get();
+
             if ($users->isNotEmpty()) {
                 Notification::send($users, new GeneralNotification(
-                    "New Pending Payment",
+                    'New Pending Payment',
                     "Customer {$booking->customer_name} placed a reservation, awaiting payment approval.",
                     config('custom.hhrl'),
                     'pending_payment',
@@ -409,14 +418,15 @@ class BookingService
     public function findBooking(string $query): ?Booking
     {
         $trimmed = mb_trim($query);
+
         if (empty($trimmed)) {
             return null;
         }
 
         return Booking::with(['slots.court'])
             ->where(function ($q) use ($trimmed) {
-                $q->whereRaw('LOWER(reference_code) = ?', [strtolower($trimmed)])
-                    ->orWhere('customer_phone', 'like', '%' . $trimmed . '%');
+                $q->whereRaw('LOWER(reference_code) = ?', [mb_strtolower($trimmed)])
+                    ->orWhere('customer_phone', 'like', '%'.$trimmed.'%');
             })
             ->latest()
             ->first();
@@ -430,12 +440,13 @@ class BookingService
     public function findBookingsByPhone(string $phone): Collection
     {
         $trimmed = mb_trim($phone);
+
         if (empty($trimmed)) {
             return new Collection();
         }
 
         return Booking::with(['slots.court'])
-            ->where('customer_phone', 'like', '%' . $trimmed . '%')
+            ->where('customer_phone', 'like', '%'.$trimmed.'%')
             ->latest()
             ->get();
     }
@@ -446,8 +457,9 @@ class BookingService
     public function updateBookingStatus(Booking $booking, string $status, ?string $adminNotes = null): Booking
     {
         $validStatuses = ['pending', 'confirmed', 'cancelled', 'completed'];
+
         if (! in_array($status, $validStatuses, true)) {
-            throw new \InvalidArgumentException("Invalid status: {$status}");
+            throw new InvalidArgumentException("Invalid status: {$status}");
         }
 
         $paymentStatus = match ($status) {
@@ -481,6 +493,7 @@ class BookingService
         };
 
         $users = User::whereIn('role', ['admin', 'court_manager'])->get();
+
         if ($users->isNotEmpty()) {
             Notification::send($users, new GeneralNotification(
                 $notificationTitle,

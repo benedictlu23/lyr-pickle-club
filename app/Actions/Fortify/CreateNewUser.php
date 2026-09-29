@@ -28,7 +28,7 @@ class CreateNewUser implements CreatesNewUsers
             'password'     => ['required', 'string', Password::default(), 'confirmed'],
         ])->validate();
 
-        $phone = ! empty($input['phone_number']) ? preg_replace('/[^0-9+]/', '', (string)$input['phone_number']) : null;
+        $phone = ! empty($input['phone_number']) ? preg_replace('/[^0-9+]/', '', (string) $input['phone_number']) : null;
 
         return User::create([
             'name'         => $input['name'],

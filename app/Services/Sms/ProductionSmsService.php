@@ -4,27 +4,31 @@ declare(strict_types=1);
 
 namespace App\Services\Sms;
 
-use App\Contracts\SmsServiceInterface;
-use Illuminate\Support\Facades\Http;
+use Throwable;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+use App\Contracts\SmsServiceInterface;
 
 class ProductionSmsService implements SmsServiceInterface
 {
     protected ?string $apiUrl;
+
     protected ?string $apiKey;
+
     protected string $senderId;
 
     public function __construct()
     {
-        $this->apiUrl = config('services.sms.api_url');
-        $this->apiKey = config('services.sms.api_key');
+        $this->apiUrl   = config('services.sms.api_url');
+        $this->apiKey   = config('services.sms.api_key');
         $this->senderId = config('services.sms.sender_id', 'LYRPickle');
     }
 
     public function sendOtp(string $phoneNumber, string $code): bool
     {
         if (empty($this->apiUrl) || empty($this->apiKey)) {
-            Log::warning("[SMS SERVICE] Production driver selected but SMS_API_URL or SMS_API_KEY is not configured.");
+            Log::warning('[SMS SERVICE] Production driver selected but SMS_API_URL or SMS_API_KEY is not configured.');
+
             return false;
         }
 
@@ -43,13 +47,16 @@ class ProductionSmsService implements SmsServiceInterface
 
             if ($response->successful()) {
                 Log::info("[SMS SERVICE] OTP sent successfully to {$phoneNumber}");
+
                 return true;
             }
 
-            Log::error("[SMS SERVICE] Failed to send SMS to {$phoneNumber}: " . $response->body());
+            Log::error("[SMS SERVICE] Failed to send SMS to {$phoneNumber}: ".$response->body());
+
             return false;
-        } catch (\Throwable $e) {
-            Log::error("[SMS SERVICE] Exception sending SMS to {$phoneNumber}: " . $e->getMessage());
+        } catch (Throwable $e) {
+            Log::error("[SMS SERVICE] Exception sending SMS to {$phoneNumber}: ".$e->getMessage());
+
             return false;
         }
     }

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Auth;
 
+use Throwable;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
+use Illuminate\Http\RedirectResponse;
 use Laravel\Socialite\Facades\Socialite;
 
 class SocialAuthController
@@ -25,13 +26,13 @@ class SocialAuthController
             abort(404, "OAuth provider [{$provider}] is not supported.");
         }
 
-        $clientId = config("services.{$provider}.client_id");
+        $clientId     = config("services.{$provider}.client_id");
         $clientSecret = config("services.{$provider}.client_secret");
 
         if (empty($clientId) || empty($clientSecret)) {
             return redirect()->route('login')->with(
                 'error',
-                ucfirst($provider) . ' login is not configured yet. Please configure ' . strtoupper($provider) . '_CLIENT_ID and ' . strtoupper($provider) . '_CLIENT_SECRET in .env.'
+                ucfirst($provider).' login is not configured yet. Please configure '.mb_strtoupper($provider).'_CLIENT_ID and '.mb_strtoupper($provider).'_CLIENT_SECRET in .env.'
             );
         }
 
@@ -50,15 +51,15 @@ class SocialAuthController
         try {
             /** @var \Laravel\Socialite\Contracts\User $socialUser */
             $socialUser = Socialite::driver($provider)->user();
-        } catch (\Throwable $e) {
-            Log::error("[OAUTH CALLBACK ERROR] {$provider}: " . $e->getMessage());
+        } catch (Throwable $e) {
+            Log::error("[OAUTH CALLBACK ERROR] {$provider}: ".$e->getMessage());
 
-            return redirect()->route('login')->with('error', "Failed to authenticate via " . ucfirst($provider) . ". Please try again.");
+            return redirect()->route('login')->with('error', 'Failed to authenticate via '.ucfirst($provider).'. Please try again.');
         }
 
         $socialId = $socialUser->getId();
-        $email = $socialUser->getEmail();
-        $name = $socialUser->getName() ?? $socialUser->getNickname() ?? 'Player';
+        $email    = $socialUser->getEmail();
+        $name     = $socialUser->getName() ?? $socialUser->getNickname() ?? 'Player';
 
         $idColumn = $provider === 'google' ? 'google_id' : 'facebook_id';
 
@@ -68,6 +69,7 @@ class SocialAuthController
         // 2. If not found, check by email if available
         if (! $user && ! empty($email)) {
             $user = User::where('email', $email)->first();
+
             if ($user) {
                 // Link account
                 $user->update([

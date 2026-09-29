@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class SlotOverride extends Model
 {
     use HasFactory;
 
-    protected $table = "pickle_slot_overrides";
+    protected $table = 'pickle_slot_overrides';
+
     protected $fillable = [
         'court_id',
         'date',
@@ -33,6 +33,9 @@ class SlotOverride extends Model
         'max_participants' => 'integer',
     ];
 
+    /**
+     * @return BelongsTo<Court, $this>
+     */
     public function court(): BelongsTo
     {
         return $this->belongsTo(Court::class);
@@ -42,6 +45,7 @@ class SlotOverride extends Model
     {
         return $this->type === 'open_play';
     }
+
     public function isTournament(): bool
     {
         return $this->type === 'tournament';
@@ -58,6 +62,7 @@ class SlotOverride extends Model
     public function intersectsSlot(?int $courtId, string $date, string $slotStartTime, string $slotEndTime): bool
     {
         $overrideDate = $this->date instanceof Carbon ? $this->date->format('Y-m-d') : (string) $this->date;
+
         if ($overrideDate !== $date) {
             return false;
         }
@@ -66,10 +71,10 @@ class SlotOverride extends Model
             return false;
         }
 
-        $oStart = substr($this->start_time, 0, 5);
-        $oEnd = substr($this->end_time, 0, 5);
-        $sStart = substr($slotStartTime, 0, 5);
-        $sEnd = substr($slotEndTime, 0, 5);
+        $oStart = mb_substr($this->start_time, 0, 5);
+        $oEnd   = mb_substr($this->end_time, 0, 5);
+        $sStart = mb_substr($slotStartTime, 0, 5);
+        $sEnd   = mb_substr($slotEndTime, 0, 5);
 
         if ($sEnd === '00:00' || $sEnd === '24:00') {
             $sEnd = '24:00';
@@ -81,8 +86,9 @@ class SlotOverride extends Model
 
         if ($oStart > $oEnd) {
             // Override crosses midnight (e.g. 22:00 to 02:00)
-            $firstSegment = ($sStart < '24:00') && ($sEnd > $oStart);
+            $firstSegment  = ($sStart < '24:00') && ($sEnd > $oStart);
             $secondSegment = ($sStart < $oEnd) && ($sEnd > '00:00');
+
             return $firstSegment || $secondSegment;
         }
 

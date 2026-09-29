@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+use Illuminate\Support\Facades\Route;
 
 // Public Customer-Facing Routes
 Route::view('/', 'welcome')->name('welcome');
@@ -12,13 +12,15 @@ Volt::route('/booking/receipt/{referenceCode}', 'booking.receipt')->name('bookin
 
 // Proof of Payment API
 Route::get('/api/bookings/{referenceCode}/proof-of-payment', function (string $referenceCode) {
-    $booking = \App\Models\Booking::where('reference_code', $referenceCode)->firstOrFail();
-    if (!$booking->proof_of_payment_path) {
+    $booking = App\Models\Booking::where('reference_code', $referenceCode)->firstOrFail();
+
+    if (! $booking->proof_of_payment_path) {
         abort(404, 'No proof of payment uploaded for this booking.');
     }
 
-    $path = storage_path('app/public/' . $booking->proof_of_payment_path);
-    if (!file_exists($path)) {
+    $path = storage_path('app/public/'.$booking->proof_of_payment_path);
+
+    if (! file_exists($path)) {
         abort(404, 'Image file not found.');
     }
 
@@ -26,15 +28,16 @@ Route::get('/api/bookings/{referenceCode}/proof-of-payment', function (string $r
 });
 
 // Social & Phone Authentication Routes
-Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Auth\SocialAuthController::class, 'redirect'])->name('auth.social.redirect');
-Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Auth\SocialAuthController::class, 'callback'])->name('auth.social.callback');
+Route::get('/auth/{provider}/redirect', [App\Http\Controllers\Auth\SocialAuthController::class, 'redirect'])->name('auth.social.redirect');
+Route::get('/auth/{provider}/callback', [App\Http\Controllers\Auth\SocialAuthController::class, 'callback'])->name('auth.social.callback');
 Volt::route('/auth/phone', 'auth.phone-login')->name('auth.phone');
 Volt::route('/auth/phone/register', 'auth.phone-register')->name('auth.phone.register');
 Volt::route('/auth/phone/reset', 'auth.phone-password-reset')->name('auth.phone.reset');
-Route::post('/logout', function (\Illuminate\Http\Request $request) {
-    \Illuminate\Support\Facades\Auth::logout();
+Route::post('/logout', function (Illuminate\Http\Request $request) {
+    Illuminate\Support\Facades\Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
+
     return redirect('/');
 })->name('logout');
 // Authenticated Customer & Admin Routes

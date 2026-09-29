@@ -4,14 +4,25 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
-
+/**
+ * @property int $id
+ * @property string $name
+ * @property string|null $email
+ * @property string|null $phone
+ * @property string|null $phone_number
+ * @property string|null $avatar_path
+ * @property string|null $role
+ * @property string|null $api_token
+ * @property \Carbon\Carbon|null $phone_verified_at
+ */
 class User extends Authenticatable
 {
     use HasFactory;
@@ -44,6 +55,9 @@ class User extends Authenticatable
         'password'          => 'hashed',
     ];
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
@@ -81,6 +95,7 @@ class User extends Authenticatable
         }
 
         $name = urlencode($this->name ?: 'User');
+
         return "https://ui-avatars.com/api/?name={$name}&color=84cc16&background=0f172a&bold=true";
     }
 }

@@ -1,27 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Events;
 
 use App\Models\Booking;
 use Illuminate\Broadcasting\Channel;
-use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 
 class PickleBooking implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public ?int $bookingId;
+
     public ?string $status;
+
     public int $pendingCount;
 
     public function __construct(?Booking $booking = null)
     {
-        $this->bookingId = $booking?->id;
-        $this->status = $booking?->status;
+        $this->bookingId    = $booking?->id;
+        $this->status       = $booking?->status;
         $this->pendingCount = Booking::where('status', 'pending')->count();
     }
 
@@ -50,8 +54,8 @@ class PickleBooking implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-            'bookingId' => $this->bookingId,
-            'status' => $this->status,
+            'bookingId'    => $this->bookingId,
+            'status'       => $this->status,
             'pendingCount' => $this->pendingCount,
         ];
     }

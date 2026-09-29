@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Court extends Model
 {
     use HasFactory;
-    protected $table = "pickle_courts";
+
+    protected $table = 'pickle_courts';
+
     protected $fillable = [
         'name',
         'hourly_rate',
@@ -30,11 +32,17 @@ class Court extends Model
         'display_order' => 'integer',
     ];
 
+    /**
+     * @return HasMany<BookingSlot, $this>
+     */
     public function bookingSlots(): HasMany
     {
         return $this->hasMany(BookingSlot::class);
     }
 
+    /**
+     * @return HasMany<SlotOverride, $this>
+     */
     public function slotOverrides(): HasMany
     {
         return $this->hasMany(SlotOverride::class);

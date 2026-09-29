@@ -5,18 +5,33 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use DateTimeInterface;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
+/**
+ * @property int $id
+ * @property string $reference_code
+ * @property string $customer_name
+ * @property string $customer_email
+ * @property string $customer_phone
+ * @property string $payment_method
+ * @property string $payment_status
+ * @property string $status
+ * @property string|null $proof_of_payment_path
+ * @property string|null $notes
+ * @property string|null $admin_notes
+ */
 class Booking extends Model
 {
     use HasFactory;
 
-    protected $table = "pickle_bookings";
+    protected $table = 'pickle_bookings';
+
     protected $fillable = [
         'user_id',
         'reference_code',
@@ -40,23 +55,29 @@ class Booking extends Model
         'discount_or_surcharge' => 'decimal:2',
     ];
 
+    public static function generateReferenceCode(): string
+    {
+        do {
+            $code = 'LYR-'.mb_strtoupper(Str::random(6));
+        } while (static::where('reference_code', $code)->exists());
+
+        return $code;
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<BookingSlot, $this>
+     */
     public function slots(): HasMany
     {
         return $this->hasMany(BookingSlot::class);
-    }
-
-    public static function generateReferenceCode(): string
-    {
-        do {
-            $code = 'LYR-' . strtoupper(Str::random(6));
-        } while (static::where('reference_code', $code)->exists());
-
-        return $code;
     }
 
     public function isPending(): bool
@@ -85,7 +106,7 @@ class Booking extends Model
             return null;
         }
 
-        return asset('storage/' . $this->proof_of_payment_path);
+        return asset('storage/'.$this->proof_of_payment_path);
     }
 
     public function hasProofOfPayment(): bool
@@ -101,11 +122,12 @@ class Booking extends Model
         $earliest = null;
 
         foreach ($this->slots as $slot) {
-            $slotDateStr = $slot->date instanceof \DateTimeInterface
+            $slotDateStr = $slot->date instanceof DateTimeInterface
                 ? $slot->date->format('Y-m-d')
-                : substr((string) $slot->date, 0, 10);
+                : mb_substr((string) $slot->date, 0, 10);
 
-            $slotDateTime = Carbon::parse($slotDateStr . ' ' . $slot->start_time);
+            $slotDateTime = Carbon::parse($slotDateStr.' '.$slot->start_time);
+
             if (! $earliest || $slotDateTime->isBefore($earliest)) {
                 $earliest = $slotDateTime;
             }
@@ -125,11 +147,12 @@ class Booking extends Model
         }
 
         $earliest = $this->earliestSlotDateTime();
+
         if (! $earliest) {
             return true;
         }
 
-        $windowHours = config('pickleball.cancellation_window_hours', 24);
+        $windowHours          = config('pickleball.cancellation_window_hours', 24);
         $cancellationDeadline = $earliest->copy()->subHours($windowHours);
 
         return Carbon::now()->isBefore($cancellationDeadline);

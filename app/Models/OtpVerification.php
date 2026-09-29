@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class OtpVerification extends Model
 {
@@ -54,7 +54,7 @@ class OtpVerification extends Model
     public static function verify(string $phoneNumber, string $code): bool
     {
         $record = self::where('phone_number', $phoneNumber)
-            ->where('otp_code', trim($code))
+            ->where('otp_code', mb_trim($code))
             ->where('is_used', false)
             ->where('expires_at', '>', Carbon::now())
             ->latest()
@@ -62,6 +62,7 @@ class OtpVerification extends Model
 
         if ($record) {
             $record->update(['is_used' => true]);
+
             return true;
         }
 

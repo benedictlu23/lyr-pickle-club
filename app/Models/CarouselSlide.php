@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 
 class CarouselSlide extends Model
 {
@@ -28,6 +28,16 @@ class CarouselSlide extends Model
         'is_active'  => 'boolean',
         'sort_order' => 'integer',
     ];
+
+    /**
+     * Retrieve active slides or a default fallback if none exist.
+     *
+     * @return Collection<int, self>
+     */
+    public static function getActiveSlides(): Collection
+    {
+        return static::active()->get();
+    }
 
     public function scopeActive(Builder $query): Builder
     {
@@ -56,19 +66,9 @@ class CarouselSlide extends Model
         }
 
         if (str_starts_with($imagePath, 'assets/') || str_starts_with($imagePath, '/assets/')) {
-            return '/' . ltrim($imagePath, '/');
+            return '/'.mb_ltrim($imagePath, '/');
         }
 
         return url(Storage::disk('public')->url($imagePath));
-    }
-
-    /**
-     * Retrieve active slides or a default fallback if none exist.
-     *
-     * @return Collection<int, self>
-     */
-    public static function getActiveSlides(): Collection
-    {
-        return static::active()->get();
     }
 }
