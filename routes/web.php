@@ -55,6 +55,5 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('/admin/pricing-rules', 'admin.pricing-rules.index')->name('admin.pricing-rules');
     Volt::route('/admin/bookings', 'admin.bookings.index')->name('admin.bookings');
     Volt::route('/admin/carousel', 'admin.carousel.index')->name('admin.carousel');
-    Volt::route('/users', 'users.index')->name('users.index');
     Volt::route('/user/profile', 'user.profile')->name('user.profile');
 });
