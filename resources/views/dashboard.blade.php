@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-app-layout>
     <x-card shadowless bordered header="Welcome to the TallStackUI Starter Kit">
         <div class="space-y-2">
             <p>
@@ -29,4 +29,4 @@
             </span>
         </x-slot:footer>
     </x-card>
-</x-layouts.app>
+</x-app-layout>
