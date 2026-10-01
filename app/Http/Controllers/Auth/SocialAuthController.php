@@ -32,7 +32,7 @@ class SocialAuthController
         if (empty($clientId) || empty($clientSecret)) {
             return redirect()->route('login')->with(
                 'error',
-                ucfirst($provider).' login is not configured yet. Please configure '.mb_strtoupper($provider).'_CLIENT_ID and '.mb_strtoupper($provider).'_CLIENT_SECRET in .env.'
+                ucfirst($provider) . ' login is not configured yet. Please configure ' . mb_strtoupper($provider) . '_CLIENT_ID and ' . mb_strtoupper($provider) . '_CLIENT_SECRET in .env.'
             );
         }
 
@@ -52,14 +52,15 @@ class SocialAuthController
             /** @var \Laravel\Socialite\Contracts\User $socialUser */
             $socialUser = Socialite::driver($provider)->user();
         } catch (Throwable $e) {
-            Log::error("[OAUTH CALLBACK ERROR] {$provider}: ".$e->getMessage());
+            Log::error("[OAUTH CALLBACK ERROR] {$provider}: " . $e->getMessage());
 
-            return redirect()->route('login')->with('error', 'Failed to authenticate via '.ucfirst($provider).'. Please try again.');
+            return redirect()->route('login')->with('error', 'Failed to authenticate via ' . ucfirst($provider) . '. Please try again.');
         }
 
         $socialId = $socialUser->getId();
         $email    = $socialUser->getEmail();
         $name     = $socialUser->getName() ?? $socialUser->getNickname() ?? 'Player';
+        $avatarUrl = $provider === 'google' ? $socialUser->getAvatar() : null;
 
         $idColumn = $provider === 'google' ? 'google_id' : 'facebook_id';
 
@@ -91,6 +92,10 @@ class SocialAuthController
                 'password'          => Hash::make(Str::random(32)),
                 'email_verified_at' => now(),
             ]);
+        }
+
+        if ($avatarUrl) {
+            $user->update(['google_avatar_url' => $avatarUrl]);
         }
 
         Auth::login($user, remember: true);

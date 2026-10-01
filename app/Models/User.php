@@ -19,6 +19,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property string|null $phone
  * @property string|null $phone_number
  * @property string|null $avatar_path
+ * @property string|null $google_avatar_url
  * @property string|null $role
  * @property string|null $api_token
  * @property \Carbon\Carbon|null $phone_verified_at
@@ -35,6 +36,7 @@ class User extends Authenticatable
         'phone',
         'phone_number',
         'avatar_path',
+        'google_avatar_url',
         'role',
         'password',
         'phone_verified_at',
@@ -92,6 +94,10 @@ class User extends Authenticatable
     {
         if ($this->avatar_path && Storage::disk('public')->exists($this->avatar_path)) {
             return Storage::disk('public')->url($this->avatar_path);
+        }
+
+        if ($this->google_avatar_url) {
+            return $this->google_avatar_url;
         }
 
         $name = urlencode($this->name ?: 'User');

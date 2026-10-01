@@ -108,6 +108,7 @@ it('handles Google OAuth callback and creates new customer user and redirects to
     $socialUser->shouldReceive('getEmail')->andReturn('googleplayer@example.com');
     $socialUser->shouldReceive('getName')->andReturn('Google Player');
     $socialUser->shouldReceive('getNickname')->andReturn('GPlayer');
+    $socialUser->shouldReceive('getAvatar')->andReturn('https://lh3.googleusercontent.com/google-profile.png');
 
     $provider = Mockery::mock('Laravel\Socialite\Two\GoogleProvider');
     $provider->shouldReceive('user')->andReturn($socialUser);
@@ -122,7 +123,11 @@ it('handles Google OAuth callback and creates new customer user and redirects to
         'email'     => 'googleplayer@example.com',
         'google_id' => 'google-unique-id-12345',
         'role'      => 'customer',
+        'google_avatar_url' => 'https://lh3.googleusercontent.com/google-profile.png',
     ]);
+
+    expect(User::where('google_id', 'google-unique-id-12345')->firstOrFail()->avatar_url)
+        ->toBe('https://lh3.googleusercontent.com/google-profile.png');
 });
 
 it('handles Google OAuth callback and redirects to dashboard if phone number is already registered', function () {
@@ -138,6 +143,7 @@ it('handles Google OAuth callback and redirects to dashboard if phone number is 
     $socialUser->shouldReceive('getEmail')->andReturn('existinggoogle@example.com');
     $socialUser->shouldReceive('getName')->andReturn('Existing Google Player');
     $socialUser->shouldReceive('getNickname')->andReturn('EGPlayer');
+    $socialUser->shouldReceive('getAvatar')->andReturn('https://lh3.googleusercontent.com/updated-profile.png');
 
     $provider = Mockery::mock('Laravel\Socialite\Two\GoogleProvider');
     $provider->shouldReceive('user')->andReturn($socialUser);
@@ -148,6 +154,8 @@ it('handles Google OAuth callback and redirects to dashboard if phone number is 
     $response->assertRedirect(route('customer.dashboard'));
 
     $this->assertAuthenticatedAs($user);
+    $user->refresh();
+    expect($user->avatar_url)->toBe('https://lh3.googleusercontent.com/updated-profile.png');
 });
 
 it('handles Facebook OAuth callback and links existing user by email', function () {

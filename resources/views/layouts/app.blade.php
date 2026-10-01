@@ -35,7 +35,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'HHRL') }}</title>
 
         <script>
             if (localStorage.theme === 'light') {
@@ -74,7 +74,30 @@
                             </div>
                         </x-slot:action>
                         <x-slot:header>
-                            <x-theme-switch block />
+                            <button
+                                type="button"
+                                x-on:click="toggleTheme()"
+                                :aria-label="darkTheme ? 'Switch to light theme' : 'Switch to dark theme'"
+                                :title="darkTheme ? 'Switch to light theme' : 'Switch to dark theme'"
+                                class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer w-full align-center justify-center"
+                            >
+                                <template x-if="darkTheme">
+                                    <div class="flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                        <span class="hidden sm:inline">Switch to Light</span>
+                                    </div>
+                                </template>
+                                <template x-if="!darkTheme">
+                                    <div class="flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                                        </svg>
+                                        <span class="hidden sm:inline">Switch to Dark</span>
+                                    </div>
+                                </template>
+                            </button>
                         </x-slot:header>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -97,18 +120,26 @@
                         <img src="{{ asset('/assets/images/LYR-PickleClub.png') }}" width="80" height="80" />
                     </div>
                 </x-slot:brand-collapsed>
-                <x-side-bar.item text="Overview" icon="home" :route="route('dashboard')" />
+                <x-side-bar.item text="Overview" icon="home" :route="route('dashboard')"  />
                 <x-side-bar.item text="Courts" icon="squares-2x2" :route="route('admin.courts')" />
                 <x-side-bar.item text="Hours & Overrides" icon="clock" :route="route('admin.operating-hours')" />
                 <x-side-bar.item text="Pricing Engine" icon="currency-dollar" :route="route('admin.pricing-rules')" />
                 <x-side-bar.item text="Bookings" icon="calendar" :route="route('admin.bookings')" />
                 <x-side-bar.item text="Hero Carousel" icon="photo" :route="route('admin.carousel')" />
                 <x-side-bar.item text="Users" icon="users" :route="route('users.index')" />
+                @if(auth()->user()->isManager())
+                    <x-side-bar.item text="AI Assistant" icon="sparkles" :route="route('admin.ai-assistant')" />
+                @endif
                 <x-side-bar.item text="Public Booking Grid" icon="arrow-uturn-left" :route="route('welcome')" />
+
             </x-side-bar>
         </x-slot:menu>
         {{ $slot }}
     </x-layout>
+
+
+
     @livewireScripts
     </body>
 </html>
+

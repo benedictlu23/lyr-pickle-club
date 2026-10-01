@@ -56,4 +56,9 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('/admin/bookings', 'admin.bookings.index')->name('admin.bookings');
     Volt::route('/admin/carousel', 'admin.carousel.index')->name('admin.carousel');
     Volt::route('/user/profile', 'user.profile')->name('user.profile');
+
+    // AI Assistant full-page
+    Route::get('/admin/ai-assistant', \App\Livewire\Admin\AiAssistantPage::class)
+        ->name('admin.ai-assistant');
 });
+
