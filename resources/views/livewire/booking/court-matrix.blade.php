@@ -171,20 +171,37 @@ new class extends Component {
         $this->showBlockedModal = true;
     }
 
+    public function updatedPaymentMethod(string $value): void
+    {
+        if ($value === 'cash') {
+            $this->paymentProof = null;
+            $this->resetErrorBag('paymentProof');
+        }
+    }
+
     public function submitBooking(BookingService $bookingService): void
     {
-        $this->validate([
+        if ($this->paymentMethod === 'cash') {
+            $this->paymentProof = null;
+        }
+
+        $rules = [
             'customerName'  => ['required', 'string', 'min:2', 'max:100'],
             'customerEmail' => ['required', 'email', 'max:150'],
             'customerPhone' => ['required', 'string', 'min:7', 'max:20'],
             'paymentMethod' => ['required', 'in:gcash,maya,bank_transfer,cash'],
-            'paymentProof'  => ['required_unless:paymentMethod,cash', 'image', 'max:5120'],
             'notes'         => ['nullable', 'string', 'max:500'],
-        ], [
+        ];
+
+        if ($this->paymentMethod !== 'cash') {
+            $rules['paymentProof'] = ['required', 'image', 'max:5120'];
+        }
+
+        $this->validate($rules, [
             'customerName.required'  => 'Please enter your full name.',
             'customerEmail.required' => 'Please enter your email address for the booking receipt.',
             'customerPhone.required' => 'Please enter a contact number.',
-            'paymentProof.required_unless' => 'Proof of payment is required unless paying with cash.',
+            'paymentProof.required'  => 'Proof of payment screenshot is required.',
             'paymentProof.image'     => 'Proof of payment must be a valid image file (PNG, JPG, JPEG, WEBP).',
             'paymentProof.max'       => 'Proof of payment image must not exceed 5MB in size.',
         ]);
@@ -917,7 +934,7 @@ new class extends Component {
                     </div>
 
                     <!-- PAYMENT INFO PREVIEW -->
-                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slat Model monaca traditional numbers and expenses.e-800/80 text-xs text-slate-600 dark:text-slate-400">
+                    <div class="p-2.5 sm:p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 text-xs text-slate-600 dark:text-slate-400">
                         @if ($paymentMethod === 'gcash')
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-blue-600 dark:text-blue-400">GCash Account:</span> 09364911315 (JE**A G.)
@@ -938,26 +955,23 @@ new class extends Component {
                     </div>
 
                     <!-- PROOF OF PAYMENT UPLOAD -->
-                    <div>
-                        <label class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-                            Proof of Payment Image 
-                            @if($paymentMethod !== 'cash')
-                                <span class="text-red-500">*</span>
-                            @else
-                                <span class="text-slate-400 font-normal normal-case ml-1">(Optional for Cash)</span>
-                            @endif
-                        </label>
-                        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 sm:p-3">
-                            <x-upload
-                                wire:model="paymentProof"
-                                placeholder="Drop screenshot/receipt image or click to browse"
-                                hint="Upload GCash / Maya confirmation screenshot (PNG, JPG, WEBP max 5MB)"
-                                accept="image/png,image/jpeg,image/jpg,image/webp"
-                                delete
-                            />
+                    @if ($paymentMethod !== 'cash')
+                        <div>
+                            <label class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+                                Proof of Payment Image <span class="text-red-500">*</span>
+                            </label>
+                            <div class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-2.5 sm:p-3">
+                                <x-upload
+                                    wire:model="paymentProof"
+                                    placeholder="Drop screenshot/receipt image or click to browse"
+                                    hint="Upload GCash / Maya confirmation screenshot (PNG, JPG, WEBP max 5MB)"
+                                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                                    delete
+                                />
+                            </div>
+                            @error('paymentProof') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
-                        @error('paymentProof') <span class="text-red-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
+                    @endif
 
                     <div>
                         <label class="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">

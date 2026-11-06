@@ -28,7 +28,7 @@ test('slots can be selected and checkout modal opens', function () {
         ->assertSet('showCheckoutModal', true);
 });
 
-test('customer can complete court booking with zero registration', function () {
+test('customer can complete court booking paying cash at desk without proof of payment', function () {
     $court = Court::factory()->create(['name' => 'Court 1', 'hourly_rate' => 350.00, 'is_active' => true]);
     $today = Carbon::today()->format('Y-m-d');
 
@@ -37,7 +37,8 @@ test('customer can complete court booking with zero registration', function () {
         ->set('customerName', 'Carlos Yulo')
         ->set('customerEmail', 'carlos@example.com')
         ->set('customerPhone', '09171234567')
-        ->set('paymentMethod', 'gcash')
+        ->set('paymentMethod', 'cash')
+        ->assertDontSee('Proof of Payment Image')
         ->call('submitBooking')
         ->assertHasNoErrors()
         ->assertSet('showConfirmationModal', true)
@@ -50,11 +51,32 @@ test('customer can complete court booking with zero registration', function () {
         });
 
     $this->assertDatabaseHas('pickle_bookings', [
-        'customer_name'  => 'Carlos Yulo',
-        'customer_email' => 'carlos@example.com',
-        'customer_phone' => '09171234567',
-        'status'         => 'pending',
+        'customer_name'         => 'Carlos Yulo',
+        'customer_email'        => 'carlos@example.com',
+        'customer_phone'        => '09171234567',
+        'payment_method'        => 'cash',
+        'proof_of_payment_path' => null,
+        'status'                => 'pending',
     ]);
+});
+
+test('customer booking with gcash requires proof of payment', function () {
+    $court = Court::factory()->create(['name' => 'Court 2', 'hourly_rate' => 350.00, 'is_active' => true]);
+    $today = Carbon::today()->format('Y-m-d');
+    $file = \Illuminate\Http\UploadedFile::fake()->image('receipt.png');
+
+    Volt::test('booking.court-matrix')
+        ->call('toggleSlot', $court->id, $today, '16:00:00', '17:00:00', 350.00, 350.00, 'Court 2', '4:00 PM - 5:00 PM', false, null)
+        ->set('customerName', 'Maria Santos')
+        ->set('customerEmail', 'maria@example.com')
+        ->set('customerPhone', '09181234567')
+        ->set('paymentMethod', 'gcash')
+        ->call('submitBooking')
+        ->assertHasErrors(['paymentProof'])
+        ->set('paymentProof', $file)
+        ->call('submitBooking')
+        ->assertHasNoErrors()
+        ->assertSet('showConfirmationModal', true);
 });
 
 test('date selection and navigation works across 1-month range', function () {
